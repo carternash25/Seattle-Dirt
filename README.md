@@ -47,6 +47,12 @@ Works in current Chrome, Edge, Firefox and Safari. A gamepad is supported.
 | V | First-person camera | Ctrl or Q | Wheelie (hold) |
 | Scroll wheel | Zoom camera in / out | E | Get off (when slow) |
 | | | H | Horn |
+| | | Z or 1 | Superman (in the air) |
+| | | X or 2 | Can-Can (in the air) |
+| | | R or 3 | Backflip (in the air, needs a ramp) |
+| | | F or 4 | 360 spin (in the air) |
+
+Tricks work in the air. Press a trick key as you take off or mid-jump, and press another during a trick to chain a combo. Land before a trick is nearly finished and you bail.
 
 **Menus**
 
@@ -79,6 +85,8 @@ You can also click every button in the kitchen.
 - **X:** interact
 - **LB / RB:** boost
 - **B:** wheelie
+- **D-pad up / down:** Superman / Can-Can
+- **R3 / D-pad right:** Backflip / 360
 - **Y:** call your bike
 - **Start:** pause
 - **Back:** map
@@ -133,6 +141,7 @@ The camera always follows behind your character or bike, facing wherever you go.
 
 - Riding physics: suspension, lean, wheelies, jumps and ramp launches, landings, crashes, boost, damage and splashing into water.
 - Stunt cash for big air and long wheelies.
+- Air tricks (Superman, Can-Can, Backflip, 360) with combo multipliers, a trick bar on screen while riding, and bails for unfinished tricks.
 
 **Tony's Burritos**
 
@@ -277,3 +286,79 @@ The game is fully procedural, but the UI already loads images from `public/asset
 
 - The city plays a rotating playlist: the Seattle Dirt Life theme, Puget Sound Cruise, Rain City Nights and Ferry Boat Funk. A toast shows each new song.
 - Working a shift at Tony's switches to an 80s arcade work theme. The stadium and races have their own themes. The city music comes back as soon as you leave.
+
+## New: Seattle open-world expansion
+
+Everything below plugs into the existing money, inventory, map and save systems. Nothing that was already in the game was removed.
+
+**Time of day**
+
+- A clock in the top-left counts game time (one real second = one game minute). Days roll over and drive fish bite times, daily market prices and people's routines. Lighting is unchanged.
+
+**Tacoma and Interstate 5**
+
+- Ride south on **Interstate 5** (the wide freeway on the east edge of the map) to reach **Tacoma**: downtown towers, Union Station, the **Tacoma Dome**, Hilltop houses and the Ruston Way waterfront on Commencement Bay.
+- Exit 142 leads to the motocross park. Tacoma's streets all connect to I-5.
+
+**Ferries**
+
+- **MV Tacoma** runs between Colman Dock (Seattle) and Ruston Way (Tacoma). **MV Kitsap** runs between Colman Dock and Shilshole (North Shore).
+- Ride or walk onto the dock and press **E** to buy a ticket ($8, plus $6 for your bike) when the boat is in. If it's out, press **E** to wait for it. Hold **Space** on board to speed up the crossing. Ferry routes show on the map.
+
+**Fishing**
+
+- Fishing piers: **Elliott Bay Fishing Pier** (Seattle, next to the ferry terminal) and **Ruston Fishing Pier** (Tacoma). Each has a bait & tackle shop selling three rods, braided line, a tackle box and four baits.
+- Press **E** at a rod holder. Hold and release **Space** to cast (longer casts find bigger fish). When the bobber dives, press **Space** to hook. Then hold **Space** to reel and let go before the line tension hits the red. **1-4** changes bait and **E** stops.
+- 12 species: herring, flounder, sculpin, rockfish, night squid, pink, coho and chinook salmon, lingcod, Tacoma halibut, the odd boot, and the legendary Ghost Chinook. Each has its own bait, time of day, location and rod requirements.
+
+**Pike Place Market**
+
+- The main arcade is now a walk-in hall with vendors: tea & coffee, flowers, produce, a bakery (food items refill your boost), Sound Crafts (home decor) and **Pike Fish Co.**
+- Sell your catch to Big Mike at **today's prices**: every day one "catch of the day" pays extra, and the fish fly across the counter.
+- Rent the empty stall ($20 a day) to sell fish straight to shoppers. Press **1** to take an offer, **2** to haggle (risky) or **3** to pass.
+- Shoppers browse the aisle and step around you.
+
+**Your house**
+
+- Walk in through the front door. Inside, press **E** to **decorate**: 24 furniture pieces across 10 spots, 7 wall paints and 5 floors. You pay once, then swap for free.
+- You can also **sleep** until 7 AM, grab free snacks from the fridge (once you have a kitchen) and put Pike Place decor and gifts on the shelf. The trophy shelf shows your race wins.
+- The **garage** has three bike bays. Ride in and press **E** to park, or tow a bike home from the garage menu. The tool bench upgrade repairs stored bikes.
+- Furniture, paint, decor and garage upgrades are all saved.
+
+**Neighbours without a home**
+
+- Six people live on the streets, each with their own personality, story and daily routine:
+  - Walt, a retired fisherman, on the waterfront.
+  - Jazz, a busker, at Pike Place.
+  - Marcus, an ex-mechanic, in SoDo.
+  - Dee, a chalk artist, downtown.
+  - Benny, saving for a bus ticket home, in downtown Tacoma.
+  - Professor Lin, in Tacoma.
+- They walk the sidewalks between their spots and sleep at night.
+- Talk to them, give a few dollars or food, and hear more of their story as your friendship grows.
+- Friends help you in their own way: fishing tips, a song that refills your boost, free bike tune-ups, gifts for your decor shelf, and the legend of the Ghost Chinook.
+- Helping Benny buy his ticket sends him home.
+
+**Puget Sound MX Park**
+
+- A full motocross track off I-5 with:
+  - tabletops, a step-up, whoops and rhythm rollers;
+  - hay-bale berms and a starting gate with drop bars;
+  - two grandstands of cheering fans and a race office;
+  - a live leaderboard.
+- Race classes against five AI riders with lap timing: Novice 125 ($40), Intermediate 250 ($120) and Pro 450 Main Event ($300). Top 3 are paid, and winners add a trophy to their home shelf. Win all three for a champion bonus.
+- **Hot Lap** is a free solo time trial for the fastest lap on the board. The track is open for free riding any time.
+
+**New code**
+
+| Area | File |
+| --- | --- |
+| Game clock | `src/core/WorldClock.js` |
+| Shop/list panel | `src/interface/Panel.js` |
+| Ferries | `src/transport/FerrySystem.js` |
+| Fishing | `src/fishing/` |
+| Pike Place interior | `src/market/PikeMarket.js` |
+| House and garage | `src/housing/PlayerHome.js` |
+| Street residents | `src/npcs/StreetFolks.js` |
+| Motocross | `src/sports/Motocross.js` |
+| Tacoma, I-5 and piers | `src/world/Tacoma.js` |
