@@ -3,12 +3,12 @@
 // Supports: waypoints, custom markers, GPS road routing, 3D beacons and an
 // on-screen/edge indicator for the current target.
 import * as THREE from 'three';
-import { BOUNDS, AVENUES, STREETS, BRIDGES, POIS, DISTRICTS, DIRT_PARK, CANAL, isWater, landHeight, districtAt, findRoute, ROAD_HALF } from '../world/layout.js';
+import { BOUNDS, AVENUES, STREETS, BRIDGES, POIS, DISTRICTS, DIRT_PARK, CANAL, isWater, landHeight, districtAt, findRoute, ROAD_HALF, TACOMA, MX_PARK, SHORE_X } from '../world/layout.js';
 import { clamp } from '../core/utils.js';
 
 const PPM = 2; // map pixels per metre
 const W = (BOUNDS.x1 - BOUNDS.x0) * PPM, H = (BOUNDS.z1 - BOUNDS.z0) * PPM;
-const ICONS = { needle: '🗼', market: '🐟', wheel: '🎡', ferry: '⛴️', stadium: '🏟️', race: '🏁', lighthouse: '🗼', museum: '🎸', park: '🌳', job: '🌯', shop: '🏍️', home: '🏠', wrench: '🔧', gas: '⛽', shirt: '👕' };
+const ICONS = { needle: '🗼', market: '🐟', wheel: '🎡', ferry: '⛴️', stadium: '🏟️', race: '🏁', lighthouse: '🗼', museum: '🎸', park: '🌳', job: '🌯', shop: '🏍️', home: '🏠', wrench: '🔧', gas: '⛽', shirt: '👕', dome: '🏟️', fish: '🎣', homeless: '🧥' };
 const ICON_COL = { job: '#ffd23f', shop: '#ff6a1a', home: '#7dff6b', wrench: '#c9ced8', gas: '#ff4d6d' };
 const MARKER_COLS = ['#ff4fa3', '#3ee0ff', '#7dff6b', '#ffd23f', '#9b4dff', '#ff6a1a'];
 
@@ -42,7 +42,7 @@ export class MapManager {
     x.fillStyle = '#2a6fa8'; x.fillRect(0, 0, W, H);
     // land with height shading + district tint
     const step = 4;
-    const tint = { downtown: [196, 204, 214], market: [226, 206, 172], waterfront: [190, 210, 214], residential: [176, 208, 150] };
+    const tint = { downtown: [196, 204, 214], market: [226, 206, 172], waterfront: [190, 210, 214], residential: [176, 208, 150], corridor: [150, 190, 130], tacomaWaterfront: [190, 214, 210], tacomaDowntown: [222, 200, 180], tacomaDome: [210, 196, 226], tacomaHilltop: [176, 210, 150] };
     for (let py = 0; py < H; py += step) {
       for (let px = 0; px < W; px += step) {
         const wx = BOUNDS.x0 + px / PPM, wz = BOUNDS.z0 + py / PPM;
@@ -56,7 +56,10 @@ export class MapManager {
     }
     // shallow water edge
     x.strokeStyle = 'rgba(160,220,255,0.5)'; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(mx(-180), 0); x.lineTo(mx(-180), H); x.stroke();
+    x.beginPath(); x.moveTo(mx(SHORE_X), 0); x.lineTo(mx(SHORE_X), mz(TACOMA.z0)); x.lineTo(mx(TACOMA.shoreX), mz(TACOMA.z0)); x.lineTo(mx(TACOMA.shoreX), H); x.stroke();
+    // motocross facility
+    x.fillStyle = '#a8703c';
+    x.fillRect(mx(MX_PARK.x0), mz(MX_PARK.z0), (MX_PARK.x1 - MX_PARK.x0) * PPM, (MX_PARK.z1 - MX_PARK.z0) * PPM);
     // parks
     const wb = this.game.world;
     x.fillStyle = '#6cbf55';
@@ -69,7 +72,8 @@ export class MapManager {
     x.lineCap = 'square';
     const road = (col, w) => {
       x.strokeStyle = col; x.lineWidth = w;
-      for (const a of AVENUES) { x.beginPath(); x.moveTo(mx(a.x), mz(a.z0)); x.lineTo(mx(a.x), mz(a.z1)); x.stroke(); }
+      for (const a of AVENUES) { x.lineWidth = a.freeway ? w + 18 : w; x.beginPath(); x.moveTo(mx(a.x), mz(a.z0)); x.lineTo(mx(a.x), mz(a.z1)); x.stroke(); }
+      x.lineWidth = w;
       for (const s of STREETS) { x.beginPath(); x.moveTo(mx(s.x0), mz(s.z)); x.lineTo(mx(s.x1), mz(s.z)); x.stroke(); }
     };
     road('#e9e3d0', rw + 6);
@@ -86,7 +90,15 @@ export class MapManager {
     x.setLineDash([]);
     // piers
     x.fillStyle = '#9c7650';
-    for (const pz of [-150, -80, -10, 60, 130]) x.fillRect(mx(-240), mz(pz - 5), 60 * PPM, 10 * PPM);
+    for (const p of wb.piers || []) x.fillRect(mx(SHORE_X - p.len), mz(p.z - p.w / 2), p.len * PPM, p.w * PPM);
+    for (const p of wb.allPiers || []) x.fillRect(mx(p.x0), mz(p.z0), (p.x1 - p.x0) * PPM, (p.z1 - p.z0) * PPM);
+    // ferry routes (dashed)
+    const fy = this.game.ferry;
+    if (fy) {
+      x.strokeStyle = '#f4f4f0'; x.lineWidth = 2; x.setLineDash([5, 5]);
+      for (const R of fy.routes) { const pts = R.paths.ab.curve.getPoints(40); x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(mx(q.x), mz(q.z)) : x.moveTo(mx(q.x), mz(q.z)))); x.stroke(); }
+      x.setLineDash([]);
+    }
     // building footprints
     for (const f of wb.footprints) {
       const col = f.color || '#8d939e';
@@ -111,6 +123,9 @@ export class MapManager {
     x.save(); x.translate(mx(-260), mz(0)); x.rotate(-Math.PI / 2); x.fillText('ELLIOTT BAY', 0, 0); x.restore();
     x.font = 'bold 10px "Press Start 2P", monospace';
     x.fillText('SHIP CANAL', mx(-20), mz(-290));
+    x.font = 'bold 16px "Press Start 2P", monospace';
+    x.save(); x.translate(mx(-230), mz(760)); x.rotate(-Math.PI / 2); x.fillText('COMMENCEMENT BAY', 0, 0); x.restore();
+    x.save(); x.translate(mx(-260), mz(420)); x.rotate(-Math.PI / 2); x.fillText('PUGET SOUND', 0, 0); x.restore();
     return c;
   }
 
@@ -359,7 +374,7 @@ export class MapManager {
     this._drawRoute(x, toPx);
     // district names
     x.font = 'bold 14px "Press Start 2P", monospace'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,0.6)';
-    for (const [k, [wx, wz]] of Object.entries({ downtown: [40, -60], market: [-80, -140], waterfront: [-160, 60], residential: [190, 180] })) {
+    for (const [k, [wx, wz]] of Object.entries({ downtown: [40, -60], market: [-80, -140], waterfront: [-160, 60], residential: [190, 180], corridor: [130, 470], tacomaWaterfront: [-60, 600], tacomaDowntown: [60, 640], tacomaDome: [205, 830], tacomaHilltop: [60, 830] })) {
       const [px, py] = toPx(wx, wz); x.fillStyle = DISTRICTS[k].color; x.strokeText(DISTRICTS[k].name.toUpperCase(), px, py); x.fillText(DISTRICTS[k].name.toUpperCase(), px, py);
     }
     this._drawPins(x, toPx, s, 0);
