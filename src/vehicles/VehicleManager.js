@@ -60,6 +60,7 @@ export class VehicleManager {
   update(dt) {
     for (const b of this.bikes) {
       const st = b.ctrl.state;
+      if (b.frozen) { b.model.apply(st); b.dyn.active = false; b.model.root.visible = true; continue; } // carried by a ferry
       if (b !== this.active) {
         st.ridden = false;
         if (st.fallen > 0 || Math.abs(st.speed) > 0.05 || !st.grounded) {
