@@ -8,7 +8,7 @@ import { clamp } from '../core/utils.js';
 
 const PPM = 2; // map pixels per metre
 const W = (BOUNDS.x1 - BOUNDS.x0) * PPM, H = (BOUNDS.z1 - BOUNDS.z0) * PPM;
-const ICONS = { needle: '🗼', market: '🐟', wheel: '🎡', ferry: '⛴️', stadium: '🏟️', race: '🏁', lighthouse: '🗼', museum: '🎸', park: '🌳', job: '🌯', shop: '🏍️', home: '🏠', wrench: '🔧', gas: '⛽' };
+const ICONS = { needle: '🗼', market: '🐟', wheel: '🎡', ferry: '⛴️', stadium: '🏟️', race: '🏁', lighthouse: '🗼', museum: '🎸', park: '🌳', job: '🌯', shop: '🏍️', home: '🏠', wrench: '🔧', gas: '⛽', shirt: '👕' };
 const ICON_COL = { job: '#ffd23f', shop: '#ff6a1a', home: '#7dff6b', wrench: '#c9ced8', gas: '#ff4d6d' };
 const MARKER_COLS = ['#ff4fa3', '#3ee0ff', '#7dff6b', '#ffd23f', '#9b4dff', '#ff6a1a'];
 
