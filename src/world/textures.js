@@ -227,6 +227,27 @@ export function shirtTex(base, graphic) {
     } else if (graphic === 'star') {
       const S = ['.......y........', '......yyy.......', '..yyyyyyyyyyy...', '...yyyyyyyyy....', '....yyyyyyy.....', '....yyy.yyy.....', '...yy.....yy....'];
       S.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'y') px(ctx, x, y + 4, 1, 1, '#ffcf33'); }));
+    } else if (graphic === 'orca') { // Seattle Orcas crest: an orca leaping over a teal stripe
+      px(ctx, 0, 10, 16, 2, '#19b5a5');
+      const O = ['.........k......', '........kk......', '..kkkkkkkkkk....', '.kkwkkkkkkkkk...', 'kkkkkkkkkkkkkk.k', '.wwwwwwkkkkkkkkk', '..wwwwwwww.k..k.'];
+      O.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'k') px(ctx, x, y + 2, 1, 1, '#111418'); if (ch === 'w') px(ctx, x, y + 2, 1, 1, '#f4f4f4'); }));
+    } else if (graphic === 'beaver') { // Portland Beavers: brown chest band + white "PB"
+      px(ctx, 0, 5, 16, 6, '#5a3a1e');
+      const B = ['www..www.', 'w.w..w.w.', 'www..www.', 'w....w.w.', 'w....www.'];
+      B.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'w') px(ctx, x + 4, y + 5, 1, 1, '#ffffff'); }));
+    } else if (graphic === 'ref') { // referee stripes
+      for (let x = 0; x < 16; x += 4) px(ctx, x, 0, 2, 16, '#f4f4f4');
+    } else if (graphic === 'bolt') {
+      const L = ['.......yy.', '......yy..', '.....yy...', '....yyyyy.', '......yy..', '.....yy...', '....yy....'];
+      L.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'y') px(ctx, x + 2, y + 3, 1, 1, '#ffd23f'); }));
+    } else if (graphic === 'needle') { // Space Needle silhouette
+      const N = ['.......w........', '.......w........', '....wwwwwww.....', '.....wwwww......', '......w.w.......', '......w.w.......', '.....w...w......', '....w.....w.....'];
+      N.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'w') px(ctx, x, y + 3, 1, 1, '#f4f4f4'); }));
+    } else if (graphic === 'drop') { // golden raindrop
+      const D = ['....y...', '...yyy..', '..yyyyy.', '.yyywyyy', '.yyyyyyy', '..yyyyy.'];
+      D.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'y') px(ctx, x + 4, y + 4, 1, 1, '#ffc21a'); if (ch === 'w') px(ctx, x + 4, y + 4, 1, 1, '#fff8d0'); }));
+    } else if (graphic === 'checker') { // racing checkers
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) px(ctx, x * 2, 6 + y * 1, 2, 1, (x + y) % 2 ? '#111418' : '#f4f4f4');
     } else if (graphic === 'stripe') {
       px(ctx, 0, 6, 16, 2, '#ffffff'); px(ctx, 0, 9, 16, 1, '#1b1b1b');
     } else if (graphic === 'heart') {

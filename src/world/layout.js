@@ -76,7 +76,7 @@ export const POIS = {
   pikePlace: { x: -82, z: -88, name: 'Pike Place Market', landmark: true, icon: 'market' },
   greatWheel: { x: -236, z: -10, name: 'Great Wheel', landmark: true, icon: 'wheel' },
   ferryTerminal: { x: -205, z: 130, name: 'Ferry Terminal', landmark: true, icon: 'ferry' },
-  stadium: { x: -80, z: 210, name: 'Stadium', landmark: true, icon: 'stadium' },
+  stadium: { x: -80, z: 210, name: 'Lumen Field', landmark: true, icon: 'stadium' },
   dirtPark: { x: 258, z: -200, name: 'Cascade Dirt Park', landmark: true, icon: 'race' },
   lighthouse: { x: -165, z: -322, name: 'North Shore Lighthouse', landmark: true, icon: 'lighthouse' },
   popMuseum: { x: 100, z: -210, name: 'Pop Museum', landmark: true, icon: 'museum' },
@@ -86,6 +86,7 @@ export const POIS = {
   home: { x: 94, z: 188, name: 'Home (Safehouse)', icon: 'home' },
   mechanic: { x: 220, z: 126, name: 'Wrench Bros Repair', icon: 'wrench' },
   gas: { x: 220, z: 66, name: 'Gas Station', icon: 'gas' },
+  boutique: { x: 40, z: 194, name: 'Emerald Threads (Clothes)', icon: 'shirt' },
 };
 
 // Special blocks keyed by "x0,z0" of the block's west/north road lines.
@@ -101,6 +102,7 @@ export const SPECIAL_BLOCKS = {
   '10,120': 'park',
   '70,180': 'home',
   '-110,180': 'stadium',
+  '10,180': 'boutique',
 };
 export const DIRT_PARK = { x0: 198, x1: 320, z0: -272, z1: -128 };
 

@@ -117,6 +117,37 @@ export class WorldBuilder {
     P.define('tires', [partCyl(0.45, 0.45, 0.3, toon('#222226'), 0, 0.15, 0, 10), partCyl(0.45, 0.45, 0.3, toon('#2a2a2e'), 0, 0.46, 0, 10), partCyl(0.45, 0.45, 0.3, toon('#222226'), 0, 0.77, 0, 10)]);
     P.define('crate', [partBox(0.9, 0.9, 0.9, toon('#b07a40'), 0, 0.45, 0), partBox(0.92, 0.1, 0.92, toon('#7a5028'), 0, 0.6, 0)]);
     P.define('planter', [partBox(1.4, 0.6, 1.4, toon('#9a958c'), 0, 0.3, 0), partBox(1.2, 0.5, 1.2, toon('#4f9a3a'), 0, 0.75, 0), partBox(0.3, 0.2, 0.3, toon('#ff6fa0'), 0.3, 1.05, 0.2), partBox(0.3, 0.2, 0.3, toon('#ffd23f'), -0.3, 1.05, -0.2)]);
+    // --- props modelled on the street-props concept sheet ---
+    const gold = toon('#d9a63a'), iron = toon('#2a2c33');
+    P.define('lantern', [
+      partBox(0.5, 0.5, 0.5, iron, 0, 0.25, 0), partBox(0.22, 3.6, 0.22, iron, 0, 2.1, 0),
+      partBox(0.32, 0.12, 0.32, gold, 0, 1.2, 0), partBox(0.34, 0.12, 0.34, gold, 0, 3.85, 0),
+      { ...partBox(0.5, 0.65, 0.5, glow('#ffd98a', 1.1), 0, 4.25, 0), shadow: false },
+      partBox(0.64, 0.12, 0.64, iron, 0, 4.62, 0), partBox(0.2, 0.22, 0.2, iron, 0, 4.78, 0),
+    ]);
+    const umbR = toon('#d8282a'), umbY = toon('#ffd23f');
+    P.define('foodcart', [
+      partBox(1.8, 0.85, 0.9, toon('#c9ccd2'), 0, 0.85, 0), partBox(1.82, 0.12, 0.92, umbY, 0, 0.9, 0),
+      partCyl(0.25, 0.25, 0.12, M.black, -0.6, 0.25, 0.47, 8), partCyl(0.25, 0.25, 0.12, M.black, 0.6, 0.25, -0.47, 8),
+      partBox(0.08, 1.6, 0.08, iron, 0, 2.0, 0),
+      partBox(2.4, 0.18, 0.6, umbR, 0, 2.85, -0.6), partBox(2.4, 0.18, 0.6, umbY, 0, 2.95, 0), partBox(2.4, 0.18, 0.6, umbR, 0, 2.85, 0.6),
+      partBox(0.25, 0.3, 0.25, toon('#ff4d2a'), -0.5, 1.45, 0), partBox(0.25, 0.3, 0.25, toon('#ffd23f'), -0.15, 1.45, 0),
+    ]);
+    P.define('vending', [
+      partBox(1.0, 2.0, 0.8, toon('#d8282a'), 0, 1.0, 0),
+      { ...partBox(0.62, 1.3, 0.05, glow('#bfe8ff', 0.7), -0.12, 1.25, 0.41), shadow: false },
+      partBox(0.22, 0.6, 0.05, toon('#1d1e22'), 0.33, 1.3, 0.41), partBox(0.8, 0.22, 0.05, toon('#1d1e22'), 0, 0.3, 0.41),
+    ]);
+    P.define('flowerpot', [
+      partCyl(0.6, 0.48, 0.65, toon('#8f8c86'), 0, 0.33, 0, 8), partCyl(0.55, 0.55, 0.25, toon('#3f8a34'), 0, 0.72, 0, 8),
+      partBox(0.28, 0.22, 0.28, toon('#ff6fb0'), 0.25, 0.92, 0.1), partBox(0.26, 0.2, 0.26, toon('#9b6bff'), -0.25, 0.9, 0.15),
+      partBox(0.26, 0.22, 0.26, toon('#ffb82a'), 0.02, 0.98, -0.28), partBox(0.22, 0.18, 0.22, toon('#ff6fb0'), -0.2, 0.95, -0.2),
+    ]);
+    P.define('bikerack', [
+      partBox(0.08, 0.8, 0.08, M.darkMetal, -0.5, 0.4, -0.3), partBox(0.08, 0.8, 0.08, M.darkMetal, -0.5, 0.4, 0.3), partBox(0.08, 0.08, 0.68, M.darkMetal, -0.5, 0.8, 0),
+      partBox(0.08, 0.8, 0.08, M.darkMetal, 0.5, 0.4, -0.3), partBox(0.08, 0.8, 0.08, M.darkMetal, 0.5, 0.4, 0.3), partBox(0.08, 0.08, 0.68, M.darkMetal, 0.5, 0.8, 0),
+    ]);
+    P.define('meter', [partBox(0.1, 1.1, 0.1, iron, 0, 0.55, 0), partBox(0.28, 0.4, 0.22, toon('#4a4d55'), 0, 1.3, 0), { ...partBox(0.16, 0.1, 0.02, glow('#7dff6b', 0.8), 0, 1.38, 0.12), shadow: false }]);
     P.define('railing', [partBox(4, 0.08, 0.08, M.black, 0, 1.0, 0), partBox(4, 0.06, 0.06, M.black, 0, 0.55, 0), partBox(0.1, 1.05, 0.1, M.black, -1.95, 0.52, 0), partBox(0.1, 1.05, 0.1, M.black, 1.95, 0.52, 0)]);
     P.define('piling', [partCyl(0.35, 0.35, 9, toon('#4a3a2a'), 0, -4.4, 0, 6)]);
     P.define('signalPole', [partBox(0.22, 5.2, 0.22, toon('#3a3d44'), 0, 2.6, 0), partBox(0.3, 0.3, 0.3, toon('#3a3d44'), 0, 0.15, 0)]);
@@ -621,12 +652,19 @@ export class WorldBuilder {
           const a = a0 + ((a1 - a0) * i) / n;
           const [x, z] = axis === 'x' ? [a, fixed] : [fixed, a];
           if (isWater(x, z)) continue;
-          if (i % 2 === 0) this.prop('lamp', x, z, rot + Math.PI, { collide: 0.2, h: 5 });
+          if (i % 2 === 0) this.prop(urban || b.district === 'waterfront' ? 'lantern' : 'lamp', x, z, rot + Math.PI, { collide: 0.25, h: 5 });
           else if (urban) { this.tree(x, z, b.district === 'market' ? 'blossom' : 'oak'); }
           else if (r() < 0.5) this.tree(x, z, pick(r, ['oak', 'pine']));
           if (i === 1 && r() < 0.5) {
             const ox = axis === 'x' ? 3 : 0, oz = axis === 'z' ? 3 : 0;
             this.prop(pick(r, ['hydrant', 'trash', 'mailbox']), x + ox, z + oz, rot, { collide: 0.25, h: 1 });
+          }
+          // extra street life: food carts, vending machines, flower pots, bike racks, meters
+          if (i === 1 && r() < (urban ? 0.6 : 0.35)) {
+            const ox = axis === 'x' ? -3.2 : 0, oz = axis === 'z' ? -3.2 : 0;
+            const kind = urban ? pick(r, ['foodcart', 'vending', 'flowerpot', 'flowerpot', 'bikerack', 'meter']) : pick(r, ['flowerpot', 'meter', 'bikerack']);
+            const big = kind === 'foodcart' || kind === 'vending';
+            this.prop(kind, x + ox, z + oz, rot + (big ? Math.PI : 0), { collide: big ? 0.6 : 0.3, h: kind === 'foodcart' ? 3 : 2 });
           }
           if (urban && i === 2 && r() < 0.25) {
             this.prop('busstop', x, z + (axis === 'x' ? 0 : 0), rot, {});
