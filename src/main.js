@@ -24,6 +24,9 @@ import { AudioManager } from './audio/AudioManager.js';
 import { SaveManager } from './save/SaveManager.js';
 import { Inventory } from './inventory/Inventory.js';
 import { UIManager, PRESETS } from './interface/UIManager.js';
+import { SoccerMatch } from './sports/SoccerMatch.js';
+import { DirtRace } from './sports/DirtRace.js';
+import { ClothingShop } from './economy/ClothingShop.js';
 
 const DEFAULT_SETTINGS = {
   masterVol: 0.8, musicVol: 0.5, sfxVol: 0.8, sensitivity: 1, invertY: false, fov: 68, shake: true,
@@ -100,14 +103,14 @@ class Game {
     const c = document.createElement('canvas'); c.width = 4; c.height = 256;
     const x = c.getContext('2d');
     const gr = x.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#3d8fe0'); gr.addColorStop(0.45, '#8cc7f0'); gr.addColorStop(0.62, '#ffd9b0'); gr.addColorStop(1, '#ffd9b0');
+    gr.addColorStop(0, '#2a66c8'); gr.addColorStop(0.4, '#7db8ee'); gr.addColorStop(0.58, '#ffc9a0'); gr.addColorStop(0.66, '#ffb38a'); gr.addColorStop(1, '#ffb38a');
     x.fillStyle = gr; x.fillRect(0, 0, 4, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     this.scene.background = t;
-    this.scene.fog = new THREE.Fog('#b8d8ee', 140, 760);
+    this.scene.fog = new THREE.Fog('#c9d6ea', 140, 760);
     const hemi = new THREE.HemisphereLight('#dff1ff', '#7b8a6a', 1.35);
     this.scene.add(hemi);
-    const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
+    const sun = new THREE.DirectionalLight('#ffe6c4', 2.5);
     sun.position.set(-60, 120, 40);
     sun.shadow.mapSize.set(1024, 1024);
     const S = sun.shadow.camera; S.left = -60; S.right = 60; S.top = 60; S.bottom = -60; S.near = 1; S.far = 300;
@@ -139,6 +142,10 @@ class Game {
     this.restaurant = new RestaurantManager(this, this.world.restaurant);
     this.dealership = new Dealership(this, this.world.dealership);
     this.map = new MapManager(this);
+    this.soccer = new SoccerMatch(this, this.world.stadium);
+    this.race = new DirtRace(this);
+    this.shop = new ClothingShop(this, this.world.boutique);
+    this.audio.onTrack = (title, ctx) => { if (this.started && ctx === 'city') this.ui.toast(`♪ Now playing: ${title}`); };
     this.save = new SaveManager(this);
     this.quests.buildCollectibles();
     this.ui.loadingProgress(0.96, 'Warming up engines…');
@@ -154,6 +161,7 @@ class Game {
     await this._buildWorld();
     this.playerName = name;
     this.player.setLook(look);
+    this.shop.ownLook(look);
     const P = this.world.homeParking;
     const bike = this.vehicles.create('puddle', {}, { x: P[0].x, z: P[0].z, yaw: P[0].yaw });
     this.vehicles.lastRidden = bike;
@@ -287,7 +295,10 @@ class Game {
         const isQ = this.quests.isTalkTarget(npc.id);
         out.push({ pos: npc.pos, radius: 3.2, label: `${isQ ? 'Talk to' : npc.giver && this.quests.giverHasNew(npc.id) ? '(!) Talk to' : 'Talk to'} ${npc.name}`, action: () => this.dialogue.start(npc, dialogueFor(npc, this)), npc: true });
       }
-      out.push(...this.restaurant.interactables(), ...this.dealership.interactables());
+      out.push(...this.restaurant.interactables(), ...this.dealership.interactables(), ...this.shop.interactables());
+      // Lumen Field: grab a seat and watch the match (just inside the north gate)
+      const S = this.world.stadium;
+      if (S && this.soccer.playerInside) out.push({ pos: new THREE.Vector3(S.cx, pos.y, S.z0 + S.wall + 2.5), radius: 4.5, label: 'Take a seat and watch the match', action: () => this._watchMatch(true) });
       // Space Needle elevator
       const nb = this.world.needleBase;
       if (nb) {
@@ -295,12 +306,15 @@ class Game {
         out.push({ pos: new THREE.Vector3(nb.x, nb.y, nb.z), radius: 2.6, label: 'Ride the Space Needle elevator ($5)', action: () => this._elevator(true) });
       }
       const hd = this.world.homeDoor;
-      if (hd) out.push({ pos: new THREE.Vector3(hd.x, pos.y, hd.z), radius: 2.4, label: 'Home: rest & save game', action: () => { this.save.save(true); this.player.model.setExpression('happy', 2); this.audio.sfx('success'); this.ui.banner('HOME SWEET HOME', 'Game saved', '#7dff6b'); } });
+      if (hd) {
+        out.push({ pos: new THREE.Vector3(hd.x, pos.y, hd.z), radius: 2.4, label: 'Home: rest & save game', action: () => { this.save.save(true); this.player.model.setExpression('happy', 2); this.audio.sfx('success'); this.ui.banner('HOME SWEET HOME', 'Game saved', '#7dff6b'); } });
+        out.push({ pos: new THREE.Vector3(hd.x + 1.8, pos.y, hd.z), radius: 1.8, label: 'Wardrobe: change outfit', action: () => this.shop.open('home') });
+      }
       const ms = this.world.mechanicSpot;
       if (ms) out.push({ pos: new THREE.Vector3(ms.x, pos.y, ms.z), radius: 3, label: 'Wrench Bros: repair shop', action: () => this.dialogue.start({ name: 'Gus (Mechanic)', pos: new THREE.Vector3(ms.x, pos.y, ms.z + 1.5), voice: 0.75 }, this._shopNode('mech')) });
       out.push({ pos: new THREE.Vector3(GAS_SPOT.x, pos.y, GAS_SPOT.z), radius: 3, label: 'Gas & Go: shop', action: () => this.dialogue.start({ name: 'Gas & Go Clerk', pos: new THREE.Vector3(GAS_SPOT.x + 2, pos.y, GAS_SPOT.z), voice: 1.2 }, this._shopNode('gas')) });
     }
-    for (const q of this.quests.interactables()) if (p.onFoot || q.allowBike) out.push(q);
+    for (const q of [...this.quests.interactables(), ...this.race.interactables()]) if (p.onFoot || q.allowBike) out.push(q);
     // pick the closest that's in range, favouring things in front of the player
     let best = null, bs = Infinity;
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
@@ -312,6 +326,23 @@ class Game {
       if (score < bs) { bs = score; best = c; }
     }
     return best;
+  }
+  _watchMatch(on) {
+    const p = this.player, S = this.world.stadium;
+    if (on) {
+      const s = this.soccer.seat();
+      this._watchFrom = { x: p.pos.x, z: p.pos.z, yaw: p.yaw };
+      if (p.sitAt(s.x, s.y, s.z, s.yaw) === false) return;
+      this.ui.setMode('watch');
+      this.ui.banner('LUMEN FIELD', this.soccer.scoreText(), '#19b5a5', 2.5);
+      this.ui.toast('Enjoy the match! Press E or Esc to leave your seat.');
+    } else {
+      const w = this._watchFrom || { x: S.cx, z: S.z0 + 4, yaw: 0 };
+      p.standUp(w.x, w.z, w.yaw);
+      this.camera.clearFixed();
+      this.camera.snapBehind(w.yaw);
+      this.ui.setMode('play');
+    }
   }
   _elevator(up) {
     const nb = this.world.needleBase;
@@ -345,6 +376,8 @@ class Game {
     if (m === 'shift') { this.restaurant.handleInput(I); return; }
     if (m === 'dealer') { this.dealership.handleInput(I); return; }
     if (m === 'dialogue') return; // DialogueSystem consumes its own keys
+    if (m === 'wardrobe') { if (I.consume('Escape')) this.shop.close(); return; }
+    if (m === 'watch') { if (I.consume('Escape') || I.consume('KeyE')) this._watchMatch(false); return; }
     if (m !== 'play') return;
     this.dealership.handleInput(I); // Q during test ride
     if (I.consume('Escape')) { ui.pause(); return; }
@@ -402,6 +435,11 @@ class Game {
     this.quests.update(dt);
     this.restaurant.update(dt);
     this.dealership.update(dt);
+    this.soccer.update(dt);
+    this.race.update(dt);
+    this.shop.update(dt);
+    // background music follows what you're doing
+    this.audio.setContext(this.restaurant.shift ? 'work' : this.race.active ? 'race' : this.soccer.playerInside ? 'stadium' : 'city');
     this.world.update(dt, this.time);
     this.particles.update(dt);
     this.map.update(dt);
@@ -426,6 +464,7 @@ class Game {
     const st = b ? b.ctrl.state : null;
     const inside = this.restaurant.info.inside(p.pos.x, p.pos.z) || this.dealership.info.inside(p.pos.x, p.pos.z);
     const camInput = this.ui.mode === 'play' ? I : NULL_INPUT;
+    if (this.ui.mode === 'watch') this.soccer.watchCamera(this.camera);
     this.camera.update(dt, camInput, {
       pos: st ? st.pos : p.pos, heading: st ? st.yaw : p.yaw, speed: st ? st.speed : Math.hypot(p.vel.x, p.vel.z),
       riding: !!b, airborne: st ? !st.grounded : !p.grounded, boosting: !!(b && I.down('ShiftLeft') && st.boost > 0 && I.throttle > 0.1),
