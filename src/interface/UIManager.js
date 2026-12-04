@@ -23,6 +23,7 @@ const GRAPHICS = ['flame', 'star', 'stripe', 'heart', 'none'];
 const CONTROLS = [
   ['On foot', [['W / S', 'Walk forward / back up'], ['A / D', 'Turn'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['E', 'Interact / talk / ride'], ['V', 'First-person camera']]],
   ['On a bike', [['W / S', 'Throttle / brake & reverse'], ['A / D', 'Steer'], ['Space', 'Hop / jump (time it at a ramp lip)'], ['Shift', 'Boost (uses boost meter)'], ['Ctrl / Q', 'Wheelie (hold)'], ['E', 'Get off (when slow)'], ['H', 'Horn']]],
+  ['Out & about', [['E at Lumen Field gate', 'Sit and watch the soccer match (E / Esc to stand)'], ['E at RACES $$$ board', 'Enter a dirt bike race (or decline)'], ['E at Emerald Threads', 'Buy clothes'], ['E beside your front door', 'Wardrobe (free outfit swaps)']]],
   ['Menus', [['M', 'Map'], ['Tab / I', 'Inventory'], ['G', 'Garage'], ['J', 'Journal'], ['C', 'Call your bike'], ['Esc', 'Pause'], ['1-4', 'Choose dialogue options']]],
   ["Tony's kitchen", [['T / B', 'Tortilla / bowl'], ['1-0, -, =', 'Ingredients'], ['F', 'Soda'], ['Space', 'Wrap'], ['Enter', 'Serve'], ['Backspace', 'Trash it'], ['Z / X / C', 'Pick the customer'], ['Esc', 'End shift']]],
   ['Gamepad', [['Left stick', 'Move / turn / steer'], ['RT / LT', 'Throttle / brake'], ['A', 'Jump'], ['X', 'Interact'], ['LB / RB', 'Boost / sprint'], ['B', 'Wheelie'], ['Y', 'Call bike'], ['Start', 'Pause'], ['Back', 'Map']]],
@@ -352,11 +353,11 @@ export class UIManager {
   setMode(m) {
     this.mode = m;
     document.body.dataset.mode = m;
-    const cursorModes = ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'dialogue', 'shift', 'dealer', 'summary'];
+    const cursorModes = ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'dialogue', 'shift', 'dealer', 'summary', 'wardrobe'];
     if (cursorModes.includes(m)) this.game.input.releaseLock();
     this.hud.classList.toggle('hidden', ['title', 'charsel', 'loading'].includes(m));
   }
-  get paused() { return ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'summary'].includes(this.mode); }
+  get paused() { return ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'summary', 'wardrobe'].includes(this.mode); }
   canOpenMenu() { return this.mode === 'play'; }
   pause() {
     if (this.mode !== 'play') return;
