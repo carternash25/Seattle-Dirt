@@ -1,7 +1,7 @@
 // Keyboard, mouse (pointer-lock or drag-to-look) and gamepad input.
 const PREVENT = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F1', 'F2', 'F3']);
 // Gamepad button index -> keyboard code it behaves like.
-const PAD_MAP = { 0: 'Space', 1: 'KeyQ', 2: 'KeyE', 3: 'KeyC', 4: 'ShiftLeft', 5: 'ShiftLeft', 8: 'KeyM', 9: 'Escape', 10: 'ShiftLeft', 12: 'Digit1', 13: 'Digit2', 14: 'Tab' };
+const PAD_MAP = { 0: 'Space', 1: 'KeyQ', 2: 'KeyE', 3: 'KeyC', 4: 'ShiftLeft', 5: 'ShiftLeft', 8: 'KeyM', 9: 'Escape', 10: 'ShiftLeft', 11: 'KeyR', 12: 'Digit1', 13: 'Digit2', 14: 'Tab', 15: 'KeyF' };
 
 export class Input {
   constructor(canvas) {
