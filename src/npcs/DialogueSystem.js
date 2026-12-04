@@ -82,7 +82,7 @@ export class DialogueSystem {
         this.game.ui.showDialogue(this.npc.name, text, opts.map((o) => o.label), (i) => this.choose(i));
       } else this.game.ui.showDialogue(this.npc.name, text.slice(0, Math.floor(this.shown)), []);
     } else {
-      for (let i = 0; i < 4; i++) if (input.consume('Digit' + (i + 1))) this.choose(i);
+      for (let i = 0; i < 6; i++) if (input.consume('Digit' + (i + 1))) this.choose(i);
       const opts = n.options && n.options.length ? n.options : null;
       if (!opts && (input.consume('Space') || input.consume('KeyE') || input.consume('Enter'))) this.choose(0);
     }
