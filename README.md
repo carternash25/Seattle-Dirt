@@ -96,7 +96,9 @@ The camera always follows behind your character or bike, facing wherever you go.
   - The Space Needle, with an elevator up to a walkable observation deck.
   - Pike Place Market, with its neon sign and stalls.
   - The Great Wheel, the aquarium and the ferry terminal.
-  - Five piers, a lighthouse, a stadium and the Pop Museum.
+  - Five piers, a lighthouse and the Pop Museum.
+  - Lumen Field, a soccer stadium (see below).
+  - Billboards around the city showing the project's own concept art.
   - Hilltop Park, with skate ramps.
 - Other places:
   - A parking garage with a rooftop kicker.
@@ -249,3 +251,29 @@ The game is fully procedural, but the UI already loads images from `public/asset
 - Hit SPACE at the top of a ramp for bigger air. Air time over 1 second pays stunt cash.
 - Press **C** to call your bike to you from anywhere.
 - `window.__game` exposes the running game in the browser console for debugging.
+
+## New: stadium, races, clothes and music
+
+**Lumen Field (soccer)**
+
+- The Seattle Orcas play the Portland Beavers non-stop: kickoffs, saves, goals, half time and full time, then a new match.
+- The stands are packed with fans. Orcas fans jump and cheer when the Orcas score; the Beavers end groans when they concede.
+- Walk in through the north gate and press **E** to take a seat. A broadcast camera follows the ball. Press **E** or **Esc** to stand up.
+- An 80s arcade stadium anthem plays only while you're inside the arena.
+
+**Dirt bike races (Cascade Dirt Park)**
+
+- Ride up to the **RACES $$$** board and press **E**. You can pick a race or say "Not today".
+- Rookie Cup ($25 entry, win $120), Pro Series ($75, win $350) and Champion's Run ($200, win $900, 3 laps).
+- Three rivals race the same checkpoints. 1st, 2nd and 3rd all pay out. Leaving the park forfeits the race.
+- An 80s arcade racing theme plays during the race.
+
+**Clothes**
+
+- **Emerald Threads** (on the map with a 👕 icon) sells shirt colours, shirt art (Orcas crest, Space Needle, race checkers and more), pants, shoes, caps and salon hairstyles.
+- You only pay for things you don't own yet. Everything you buy can be swapped for free from the **wardrobe** beside your front door.
+
+**Music**
+
+- The city plays a rotating playlist: the Seattle Dirt Life theme, Puget Sound Cruise, Rain City Nights and Ferry Boat Funk. A toast shows each new song.
+- Working a shift at Tony's switches to an 80s arcade work theme. The stadium and races have their own themes. The city music comes back as soon as you leave.
