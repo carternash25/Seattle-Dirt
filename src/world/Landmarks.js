@@ -6,6 +6,7 @@ import { toon, toonMap, glow, beamMesh, boxMesh, StaticBatch } from './materials
 import * as T from './textures.js';
 import { rand, pick } from '../core/utils.js';
 import { buildRestaurant, buildDealership } from './Interiors.js';
+import { gableGeometry } from './WorldBuilder.js';
 
 export function buildLandmarks(wb) {
   spaceNeedle(wb);
@@ -151,18 +152,21 @@ function museum(wb) {
 function pikePlace(wb) {
   const b = wb.blocks.find((k) => k.key === '-110,-120');
   wb.patch(b.ix0, b.iz0, b.ix1, b.iz1, wb.M.plaza, 0.06, { uvFn: (x, z) => [x / 4, z / 4] });
-  const res = wb.building(-96, -111, -82, -71, 10, 'brickCream', { color: '#d9c79c' });
+  // the main arcade is a walk-in hall now (stalls + vendors live in market/PikeMarket.js)
+  const res = marketHall(wb);
   // open-air arcade along 1st Ave with a green canopy
   const green = toon('#2e7d4f');
   wb.box(-98.5, res.ground + 4, -91, 5.6, 0.4, 40, green);
   for (let z = -110; z <= -72; z += 6) { wb.box(-101, res.ground, z, 0.3, 4, 0.3, green, { collide: true }); }
   const produce = ['#e74c3c', '#f39c12', '#27ae60', '#f1c40f', '#8e44ad', '#d35400'];
+  // outdoor produce tables under the arcade (gaps left at the three side doors)
   for (let z = -108; z < -73; z += 3.2) {
-    wb.box(-95.2, res.ground, z, 1.4, 0.9, 2.6, wb.M.wood, { collide: true });
-    wb.box(-95.2, res.ground + 0.9, z, 1.2, 0.25, 2.4, toon(produce[Math.floor((z + 108) / 3.2) % produce.length]));
+    if ([-104, -94, -84].some((d) => Math.abs(z - d) < 2.6)) continue;
+    wb.box(-97.3, res.ground, z, 1.0, 0.9, 2.6, wb.M.wood, { collide: true });
+    wb.box(-97.3, res.ground + 0.9, z, 0.9, 0.25, 2.4, toon(produce[Math.floor((z + 108) / 3.2) % produce.length]));
   }
-  // fish stall with ice + a big fish sign
-  wb.box(-95.2, res.ground + 0.9, -73.8, 1.2, 0.2, 2.4, toon('#dff4ff'));
+  // ice table out front + a big fish sign
+  wb.box(-97.3, res.ground + 0.9, -76, 0.9, 0.2, 2.4, toon('#dff4ff'));
   const fish = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.6), new THREE.MeshBasicMaterial({ map: T.signTex('FRESH FISH', { bg: '#1f5fa8', border: '#ffffff', fg: '#ffffff', w: 256, h: 96, font: 'bold 28px "Press Start 2P", monospace' }) }));
   fish.position.set(-96.05, res.ground + 5.4, -76); fish.rotation.y = -Math.PI / 2;
   wb.group.add(fish);
@@ -186,6 +190,47 @@ function pikePlace(wb) {
   wb.prop('trash', -64, -92, 0, { collide: 0.3, h: 1 });
   if (b.ring) for (const z of [-104, -94, -84, -76]) b.ring.doors.push({ x: -99, z });
   wb.marketStalls = { x: -98, z0: -108, z1: -73 };
+}
+
+// Pike Place main arcade as an enterable shell: brick walls with three side doors onto
+// the 1st Ave arcade, big entrances at both ends (Pike St + north), a tiled floor and a
+// roof that hides while the player is inside.
+function marketHall(wb) {
+  const x0 = -96, x1 = -82, z0 = -111, z1 = -71, H = 10, t = 0.5;
+  const hs = [landHeight(x0, z0), landHeight(x1, z0), landHeight(x0, z1), landHeight(x1, z1)];
+  const ground = Math.max(...hs), base = Math.min(...hs) - 1.5, top = ground + H;
+  const brick = toonMap(T.facade('brickCream').map);
+  const piece = (ax, bx, az, bz) => { if (bx - ax > 0.05 && bz - az > 0.05) wb.box((ax + bx) / 2, base, (az + bz) / 2, bx - ax, top - base, bz - az, brick, { collide: true, top }); };
+  const lintel = (ax, bx, az, bz) => wb.box((ax + bx) / 2, ground + 3.2, (az + bz) / 2, bx - ax, top - ground - 3.2, bz - az, brick);
+  // west wall (1st Ave) with three doors
+  const doors = [-104, -94, -84], dh = 1.3;
+  let zc = z0;
+  for (const d of doors) { piece(x0, x0 + t, zc, d - dh); lintel(x0, x0 + t, d - dh, d + dh); zc = d + dh; }
+  piece(x0, x0 + t, zc, z1);
+  piece(x1 - t, x1, z0, z1); // east wall
+  for (const [za, zb] of [[z0, z0 + t], [z1 - t, z1]]) { piece(x0 + t, -89 - 1.8, za, zb); piece(-89 + 1.8, x1 - t, za, zb); lintel(-89 - 1.8, -89 + 1.8, za, zb); }
+  wb.footprints.push({ x0, z0, x1, z1, h: H, color: '#d9c79c' });
+  // plain painted-brick skin on the inside faces (the outside keeps its windows)
+  const inner = toon('#cdb88e'), sh = 7.5, e = 0.03;
+  const skin = (ax, bx, az, bz) => wb.box((ax + bx) / 2, ground, (az + bz) / 2, bx - ax, sh, bz - az, inner);
+  zc = z0 + t;
+  for (const d of doors) { skin(x0 + t, x0 + t + e, zc, d - dh); zc = d + dh; }
+  skin(x0 + t, x0 + t + e, zc, z1 - t);
+  skin(x1 - t - e, x1 - t, z0 + t, z1 - t);
+  for (const za of [z0 + t, z1 - t - e]) { skin(x0 + t, -89 - 1.8, za, za + e); skin(-89 + 1.8, x1 - t, za, za + e); }
+  wb.patch(x0 + t, z0 + t, x1 - t, z1 - t, toonMap(T.tileFloorTex('#7a5636', '#94704a')), 0.1, { step: 6, uvFn: (x, z) => [x / 2, z / 2] });
+  // hanging market lights + green steel trusses
+  const lamp = glow('#ffe0a0', 1.2), steel = toon('#2e7d4f');
+  for (let z = z0 + 4; z < z1 - 2; z += 6) {
+    wb.box(-89, ground + 6.5, z, x1 - x0 - 1, 0.3, 0.3, steel);
+    for (const x of [-92, -86]) { wb.box(x, ground + 4.6, z, 0.05, 1.9, 0.05, wb.M.black); wb.box(x, ground + 4.3, z, 0.6, 0.35, 0.6, lamp); }
+  }
+  const roof = new THREE.Group();
+  roof.add(boxMesh(x1 - x0 + 0.6, 0.6, z1 - z0 + 0.6, wb.M.roof, (x0 + x1) / 2, top + 0.3, (z0 + z1) / 2));
+  roof.add(boxMesh(4, 0.9, z1 - z0 - 4, toon('#9fd0e8', { transparent: true, opacity: 0.7 }), (x0 + x1) / 2, top + 0.9, (z0 + z1) / 2));
+  wb.group.add(roof);
+  wb.pikeHall = { x0, x1, z0, z1, ground, top, roof, inside(px, pz) { return px > x0 && px < x1 && pz > z0 && pz < z1; } };
+  return { top, base, ground };
 }
 
 function garage(wb) {
@@ -263,15 +308,69 @@ function home(wb) {
   const b = wb.blocks.find((k) => k.key === '70,180');
   const M = wb.M;
   wb.patch(b.ix0, b.iz0, b.ix1, b.iz1, M.grassPatch, 0.05, { uvFn: (x, z) => [x / 6, z / 6] });
-  const door = wb.house(b, 92, 198.5, 10, 9, Math.PI, { facade: 'houseBlue', stories: 2 });
+  // your house + garage are walk-in shells now (furniture & storage: housing/PlayerHome.js)
+  const door = homeShell(wb, b);
   wb.homeDoor = door;
   wb.patch(100, 189, 108, 203, M.concrete, 0.08, { uvFn: (x, z) => [x / 4, z / 4] });
-  wb.building(101, 203, 108, 211, 3.4, 'garage', { color: '#999' });
+  garageShell(wb);
   wb.house(b, 117, 198.5, 8, 9, Math.PI);
   wb.house(b, 88, 221.5, 9, 9, 0);
   wb.house(b, 112, 221.5, 8, 9, 0);
   for (const [x, z] of [[82, 192], [121, 210], [96, 210], [80, 228]]) wb.tree(x, z, 'pine');
   wb.homeParking = [{ x: 104, z: 193, yaw: Math.PI }, { x: 101.5, z: 197, yaw: Math.PI }, { x: 106.5, z: 197, yaw: Math.PI }, { x: 101.5, z: 200.5, yaw: Math.PI }, { x: 106.5, z: 200.5, yaw: Math.PI }, { x: 104, z: 200.5, yaw: Math.PI }];
+}
+
+function shellWalls(wb, mat, ground, base, top) {
+  return {
+    piece(ax, bx, az, bz) { if (bx - ax > 0.05 && bz - az > 0.05) wb.box((ax + bx) / 2, base, (az + bz) / 2, bx - ax, top - base, bz - az, mat, { collide: true, top }); },
+    lintel(ax, bx, az, bz, from) { wb.box((ax + bx) / 2, from, (az + bz) / 2, bx - ax, top - from, bz - az, mat); },
+  };
+}
+function cornerHeights(x0, z0, x1, z1) {
+  const hs = [landHeight(x0, z0), landHeight(x1, z0), landHeight(x0, z1), landHeight(x1, z1)];
+  return { ground: Math.max(...hs), base: Math.min(...hs) - 1.5 };
+}
+// Two-storey blue house, open-plan ground floor. Front door faces the street (-z).
+function homeShell(wb, b) {
+  const x0 = 87, x1 = 97, z0 = 194, z1 = 203, H = 6.4, t = 0.3, dx = 92;
+  const { ground, base } = cornerHeights(x0, z0, x1, z1), top = ground + H;
+  const W = shellWalls(wb, toonMap(T.facade('houseBlue').map), ground, base, top);
+  W.piece(x0, dx - 0.9, z0, z0 + t); W.piece(dx + 0.9, x1, z0, z0 + t); W.lintel(dx - 0.9, dx + 0.9, z0, z0 + t, ground + 2.4);
+  W.piece(x0, x1, z1 - t, z1); W.piece(x0, x0 + t, z0 + t, z1 - t); W.piece(x1 - t, x1, z0 + t, z1 - t);
+  wb.footprints.push({ x0, z0, x1, z1, h: H, color: '#7dff6b' });
+  wb.box(dx, ground - 0.5, z0 - 0.9, 3.2, 0.85, 1.8, wb.M.wood);
+  wb.col.box(x0 + t, x1 - t, z0 + t, z1 - t, ground + 0.12); // raised floor (the visible floor lives in PlayerHome)
+  const roof = new THREE.Group();
+  roof.add(boxMesh(x1 - x0, 0.25, z1 - z0, wb.M.trim, (x0 + x1) / 2, ground + 3.25, (z0 + z1) / 2));
+  const gm = new THREE.Mesh(gableGeometry(x1 - x0 + 0.8, 2.4, z1 - z0 + 0.8, true), [wb.M.shingles[0], wb.M.trim]);
+  gm.position.set((x0 + x1) / 2, top, (z0 + z1) / 2); roof.add(gm);
+  roof.add(boxMesh(0.8, 3, 0.8, toon('#9a4a3a'), x0 + 2.5, top + 0.8, (z0 + z1) / 2));
+  wb.group.add(roof);
+  const door = { x: dx, z: z0 - 2.6, rot: Math.PI };
+  wb.houseDoors.push(door);
+  if (b && b.ring) b.ring.doors.push(door);
+  wb.homeHouse = { x0, x1, z0, z1, t, ground, top, roof, door: { x: dx, z: z0 }, inside(px, pz) { return px > x0 && px < x1 && pz > z0 && pz < z1; } };
+  return door;
+}
+// Garage with an open roll-up door onto the driveway and three bike bays.
+function garageShell(wb) {
+  const x0 = 101, x1 = 108, z0 = 203, z1 = 211, H = 3.4, t = 0.3;
+  const { ground, base } = cornerHeights(x0, z0, x1, z1), top = ground + H;
+  const W = shellWalls(wb, toonMap(T.facade('garage').map), ground, base, top);
+  W.piece(x0, x0 + 0.8, z0, z0 + t); W.piece(x1 - 0.8, x1, z0, z0 + t); W.lintel(x0 + 0.8, x1 - 0.8, z0, z0 + t, ground + 2.7);
+  W.piece(x0, x1, z1 - t, z1); W.piece(x0, x0 + t, z0 + t, z1 - t); W.piece(x1 - t, x1, z0 + t, z1 - t);
+  wb.footprints.push({ x0, z0, x1, z1, h: H, color: '#999' });
+  wb.patch(x0 + t, z0 + t, x1 - t, z1 - t, wb.M.concrete, 0.1, { uvFn: (x, z) => [x / 4, z / 4] });
+  for (const x of [102.6, 104.5, 106.4]) wb.box(x, ground + 0.11, 207.6, 0.08, 0.01, 2.6, toon('#ffd23f'));
+  const roof = new THREE.Group();
+  roof.add(boxMesh(x1 - x0 + 0.4, 0.4, z1 - z0 + 0.4, wb.M.roof, (x0 + x1) / 2, top + 0.2, (z0 + z1) / 2));
+  roof.add(boxMesh(x1 - x0 - 1.6, 0.5, 0.25, toon('#c9ccd2'), (x0 + x1) / 2, ground + 2.95, z0 + 0.4)); // rolled-up door
+  wb.group.add(roof);
+  wb.homeGarage = {
+    x0, x1, z0, z1, ground, roof,
+    slots: [102.6, 104.5, 106.4].map((x) => ({ x, z: 207.6, yaw: 0 })),
+    inside(px, pz) { return px > x0 && px < x1 && pz > z0 && pz < z1; },
+  };
 }
 
 // Lumen Field: a compact soccer stadium with walkable stepped stands on all four
@@ -571,19 +670,7 @@ function boats(wb) {
     g.add(boxMesh(1.6, 3, 1.6, W('#0f6b4a'), 0, 8, 0));
     return g;
   };
-  const ferry = makeFerry();
-  wb.group.add(ferry);
-  const dock = new THREE.Vector3(-262, -1.2, 130), far = new THREE.Vector3(-760, -1.2, 360);
-  let t = 0;
-  wb.animated.push({ update: (dt) => {
-    t = (t + dt) % 120;
-    let p;
-    if (t < 20) p = 0; else if (t < 60) p = (t - 20) / 40; else if (t < 70) p = 1; else p = 1 - (t - 70) / 50;
-    const e = p * p * (3 - 2 * p);
-    ferry.position.lerpVectors(dock, far, e);
-    ferry.position.y = -1.2 + Math.sin(t * 1.3) * 0.08;
-    ferry.rotation.y = Math.atan2(far.x - dock.x, far.z - dock.z);
-  } });
+  void makeFerry; // the ferries are real, scheduled vessels now (transport/FerrySystem.js)
   // small boats bobbing around the bay
   const smalls = [];
   const sail = () => { const g = new THREE.Group(); g.add(boxMesh(1.8, 0.8, 5, W('#f4f4f0'), 0, 0.2, 0)); g.add(boxMesh(0.15, 6, 0.15, W('#5a3a22'), 0, 3.5, 0)); const s = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 1, 0.2), new THREE.Vector3(0, 6.3, 0.2), new THREE.Vector3(0, 1, 2.3)]), W('#ffffff')); s.geometry.computeVertexNormals(); s.material.side = THREE.DoubleSide; g.add(s); return g; };

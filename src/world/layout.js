@@ -9,7 +9,13 @@ import { smoothstep, clamp } from '../core/utils.js';
 export const WATER_Y = -1.2;
 export const SHORE_X = -180;
 export const CANAL = { z0: -305, z1: -275 };
-export const BOUNDS = { x0: -330, x1: 322, z0: -352, z1: 288 };
+export const BOUNDS = { x0: -330, x1: 322, z0: -352, z1: 950 };
+// Tacoma (south, across a forested I-5 corridor). Commencement Bay pushes the shore east.
+export const TACOMA = { z0: 556, z1: 950, shoreX: -100, x0: -80, x1: 250 };
+export const I5_X = 250;
+// Official motocross facility in the corridor between the two cities.
+export const MX_PARK = { x0: 20, x1: 200, z0: 330, z1: 520 };
+export const shoreXAt = (z) => (z > TACOMA.z0 ? TACOMA.shoreX : SHORE_X);
 export const ROAD_HALF = 6;
 export const SIDEWALK = 3;
 
@@ -22,6 +28,13 @@ export const AVENUES = [
   { x: 130, z0: -272, z1: 268, name: 'Boren Ave' },
   { x: 190, z0: -330, z1: 268, name: 'Broadway' },
   { x: 250, z0: -120, z1: 268, name: '15th Ave' },
+  // --- Interstate 5 + Tacoma ---
+  { x: I5_X, z0: 268, z1: 920, name: 'Interstate 5', freeway: true },
+  { x: -80, z0: 560, z1: 920, name: 'Ruston Way' },
+  { x: -20, z0: 560, z1: 920, name: 'Dock St' },
+  { x: 40, z0: 560, z1: 920, name: 'Pacific Ave' },
+  { x: 100, z0: 560, z1: 920, name: 'Broadway' },
+  { x: 160, z0: 560, z1: 920, name: 'Tacoma Ave' },
 ];
 export const STREETS = [
   { z: -330, x0: -150, x1: 300, name: 'Shilshole Way' },
@@ -34,6 +47,14 @@ export const STREETS = [
   { z: 120, x0: -160, x1: 310, name: 'Yesler Way' },
   { z: 180, x0: -160, x1: 310, name: 'Cherry St' },
   { z: 240, x0: -160, x1: 310, name: 'Union St' },
+  { z: 425, x0: 200, x1: 250, name: 'MX Park Rd' },
+  { z: 560, x0: -80, x1: 250, name: 'Schuster Pkwy' },
+  { z: 620, x0: -80, x1: 250, name: 'S 9th St' },
+  { z: 680, x0: -80, x1: 250, name: 'S 11th St' },
+  { z: 740, x0: -80, x1: 250, name: 'S 15th St' },
+  { z: 800, x0: -80, x1: 250, name: 'S 19th St' },
+  { z: 860, x0: -80, x1: 250, name: 'E 25th St' },
+  { z: 920, x0: -80, x1: 250, name: 'S 38th St' },
 ];
 export const BRIDGES = [
   { x: 70, name: 'Aurora Bridge' },
@@ -42,12 +63,15 @@ export const BRIDGES = [
 
 export function isWater(x, z) {
   if (x < SHORE_X) return true;
+  if (z > TACOMA.z0 && x < TACOMA.shoreX) return true; // Commencement Bay
   if (z > CANAL.z0 && z < CANAL.z1) return true;
   return false;
 }
 /** Smooth land height (ignores water). */
 export function landHeight(x, z) {
-  let h = 6 * smoothstep(-140, -112, x); // the bluff above the waterfront
+  // the bluff above the waterfront (Seattle) / above Ruston Way (Tacoma)
+  const tb = smoothstep(520, 580, z);
+  let h = 6 * smoothstep(-140 + 80 * tb, -112 + 82 * tb, x);
   h += 5 * smoothstep(160, 240, x); // Capitol Hill
   h += 2.5 * smoothstep(70, 130, z) * (0.5 + 0.5 * Math.sin(x * 0.018 + 1)); // rolling south neighbourhoods
   return h;
@@ -62,8 +86,20 @@ export const DISTRICTS = {
   market: { name: 'Market District', color: '#e8a64a' },
   waterfront: { name: 'Waterfront District', color: '#4fc3e0' },
   residential: { name: 'Residential District', color: '#7cc46a' },
+  corridor: { name: 'I-5 Corridor', color: '#a8c88a' },
+  tacomaWaterfront: { name: 'Tacoma Waterfront', color: '#5fd0c8' },
+  tacomaDowntown: { name: 'Downtown Tacoma', color: '#d89a6a' },
+  tacomaDome: { name: 'Tacoma Dome District', color: '#c9a3ff' },
+  tacomaHilltop: { name: 'Hilltop Tacoma', color: '#9ed46a' },
 };
 export function districtAt(x, z) {
+  if (z > TACOMA.z0) {
+    if (x < -40) return 'tacomaWaterfront';
+    if (x >= 160 && z >= 740) return 'tacomaDome';
+    if (z < 740 && x < 160) return 'tacomaDowntown';
+    return 'tacomaHilltop';
+  }
+  if (z > 290) return 'corridor';
   if (x < -135) return 'waterfront';
   if (z > 60 || x > 160 || z < -300) return 'residential';
   if (x < -20 && z > -150) return 'market';
@@ -87,6 +123,11 @@ export const POIS = {
   mechanic: { x: 220, z: 126, name: 'Wrench Bros Repair', icon: 'wrench' },
   gas: { x: 220, z: 66, name: 'Gas Station', icon: 'gas' },
   boutique: { x: 40, z: 194, name: 'Emerald Threads (Clothes)', icon: 'shirt' },
+  tacomaDome: { x: 205, z: 770, name: 'Tacoma Dome', landmark: true, icon: 'dome' },
+  tacomaFerry: { x: -132, z: 650, name: 'Tacoma Ferry Terminal', landmark: true, icon: 'ferry' },
+  mxPark: { x: 110, z: 425, name: 'Puget Sound MX Park', landmark: true, icon: 'race' },
+  tackle: { x: -150, z: 95, name: 'Salty Dog Bait & Tackle', icon: 'fish' },
+  tacomaPier: { x: -125, z: 830, name: 'Ruston Fishing Pier', landmark: true, icon: 'fish' },
 };
 
 // Special blocks keyed by "x0,z0" of the block's west/north road lines.
@@ -103,15 +144,20 @@ export const SPECIAL_BLOCKS = {
   '70,180': 'home',
   '-110,180': 'stadium',
   '10,180': 'boutique',
+  '160,740': 'tacomaDome',
+  '40,680': 'unionStation',
 };
 export const DIRT_PARK = { x0: 198, x1: 320, z0: -272, z1: -128 };
 
 /** Block list: each has road-line bounds and inner (buildable) bounds. */
 export function computeBlocks() {
-  const xs = [-160, -110, -50, 10, 70, 130, 190, 250, 324];
-  const zs = [-272, -240, -180, -120, -60, 0, 60, 120, 180, 240, 286];
   const blocks = [];
-  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+  const grids = [
+    { xs: [-160, -110, -50, 10, 70, 130, 190, 250, 324], zs: [-272, -240, -180, -120, -60, 0, 60, 120, 180, 240, 286] },
+    { xs: [-80, -20, 40, 100, 160, 250], zs: [560, 620, 680, 740, 800, 860, 920], tacoma: true },
+  ];
+  for (const G of grids) for (let i = 0; i < G.xs.length - 1; i++) for (let j = 0; j < G.zs.length - 1; j++) {
+    const xs = G.xs, zs = G.zs;
     const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
     if (x0 >= 190 && z1 <= -120) continue; // dirt park
     const edgeE = x1 === 324, edgeN = z0 === -272, edgeS = z1 === 286;
@@ -125,6 +171,7 @@ export function computeBlocks() {
     b.cx = (b.ix0 + b.ix1) / 2; b.cz = (b.iz0 + b.iz1) / 2;
     b.district = districtAt(b.cx, b.cz);
     b.special = SPECIAL_BLOCKS[b.key] || null;
+    b.tacoma = !!G.tacoma;
     blocks.push(b);
   }
   return blocks;

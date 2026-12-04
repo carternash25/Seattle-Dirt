@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import { mulberry32, rand, randInt, pick, shade } from '../core/utils.js';
 import {
   AVENUES, STREETS, BOUNDS, WATER_Y, SHORE_X, CANAL, ROAD_HALF, SIDEWALK, DIRT_PARK,
-  heightAt, landHeight, isWater, computeBlocks, buildRoadGraph, POIS,
+  heightAt, landHeight, isWater, computeBlocks, buildRoadGraph, POIS, TACOMA,
 } from './layout.js';
+import { buildTacoma } from './Tacoma.js';
 import * as T from './textures.js';
 import { toon, toonMap, glow, tiledBox, StaticBatch, PropInstancer, partBox, partCyl } from './materials.js';
 import { buildLandmarks } from './Landmarks.js';
@@ -240,6 +241,7 @@ export class WorldBuilder {
       ['Waterfront & piers', () => this.buildWaterfront()],
       ['North shore', () => this.buildNorthShore()],
       ['Landmarks', () => buildLandmarks(this)],
+      ['Tacoma & Interstate 5', () => buildTacoma(this)],
       ['Street furniture', () => this.buildStreetProps()],
       ['Forests & mountains', () => this.buildScenery()],
       ['Merging geometry', () => this.finish()],
@@ -298,7 +300,10 @@ export class WorldBuilder {
     this.group.add(water);
     this.animated.push({ update: (dt, t) => { tex.offset.x = t * 0.004; tex.offset.y = Math.sin(t * 0.3) * 0.01; } });
     // Seawall along the bay and canal banks
-    for (let z = -352; z < 290; z += 8) {
+    // Tacoma: Commencement Bay shoreline + the step where the shore turns east
+    for (let z = TACOMA.z0; z < TACOMA.z1; z += 8) this.box(TACOMA.shoreX + 0.6, -8, z + 4, 1.4, 8 + landHeight(TACOMA.shoreX + 1, z + 4) + 0.35, 8, this.M.seawall);
+    for (let x = SHORE_X; x < TACOMA.shoreX; x += 8) this.box(x + 4, -8, TACOMA.z0 - 0.6, 8, 8 + landHeight(x + 4, TACOMA.z0 - 1) + 0.35, 1.4, this.M.seawall);
+    for (let z = -352; z < TACOMA.z0; z += 8) {
       if (z > CANAL.z0 - 8 && z < CANAL.z1) continue;
       this.box(SHORE_X + 0.6, -8, z + 4, 1.4, 8 + landHeight(SHORE_X + 1, z + 4) + 0.35, 8, this.M.seawall);
     }
@@ -316,6 +321,10 @@ export class WorldBuilder {
     for (const a of AVENUES) {
       const segs = [[a.z0, a.z1]];
       for (const [z0, z1] of segs) this.patch(a.x - ROAD_HALF, z0, a.x + ROAD_HALF, z1, M.road, 0.03, { step: 4, uvFn: (x, z) => [(x - a.x + ROAD_HALF) / 12, z / 12] });
+      if (a.freeway) {
+        // extra lanes + shoulders either side of I-5
+        for (const sgn of [-1, 1]) this.patch(sgn < 0 ? a.x - ROAD_HALF - 5 : a.x + ROAD_HALF, a.z0, sgn < 0 ? a.x - ROAD_HALF : a.x + ROAD_HALF + 5, a.z1, M.asphalt, 0.028, { step: 4, uvFn: (x, z) => [x / 8, z / 8] });
+      }
     }
     for (const s of STREETS) {
       this.patch(s.x0, s.z - ROAD_HALF, s.x1, s.z + ROAD_HALF, M.road, 0.035, { step: 4, uvFn: (x, z) => [(z - s.z + ROAD_HALF) / 12, x / 12] });
@@ -358,8 +367,8 @@ export class WorldBuilder {
     for (const b of this.blocks) {
       if (b.special) { b.doors = []; continue; } // handled in Landmarks
       if (b.x0 === -160) this.bluffBlock(b);
-      else if (b.district === 'downtown') this.downtownBlock(b);
-      else if (b.district === 'market') this.marketBlock(b);
+      else if (b.district === 'downtown' || b.district === 'tacomaDowntown') this.downtownBlock(b);
+      else if (b.district === 'market' || b.district === 'tacomaWaterfront') this.marketBlock(b);
       else this.residentialBlock(b);
     }
   }
@@ -371,7 +380,7 @@ export class WorldBuilder {
 
   downtownBlock(b) {
     const r = this.rng;
-    const core = Math.max(0, 1 - Math.hypot(b.cx - 60, b.cz + 70) / 190);
+    const core = b.tacoma ? 0.5 * Math.max(0, 1 - Math.hypot(b.cx - 40, b.cz - 650) / 140) : Math.max(0, 1 - Math.hypot(b.cx - 60, b.cz + 70) / 190);
     const roll = r();
     const facades = ['glassBlue', 'glassTeal', 'glassDark', 'officeGray', 'officeTan', 'glassBlue'];
     const H = () => 16 + core * 75 * rand(r, 0.5, 1.25) + rand(r, 0, 14);
@@ -485,7 +494,7 @@ export class WorldBuilder {
 
   residentialBlock(b) {
     const r = this.rng;
-    const apartments = (b.cz < 125 && b.cz > 60 && r() < 0.6) || (b.district !== 'residential');
+    const apartments = (b.cz < 125 && b.cz > 60 && r() < 0.6) || !['residential', 'tacomaHilltop'].includes(b.district);
     if (apartments) {
       this.perimeterRow(b, 13, {
         minW: 12, maxW: 18, gap: 0.2,
@@ -584,6 +593,7 @@ export class WorldBuilder {
       { z: -10, w: 22, len: 70, kind: 'wheel' },
       { z: 60, w: 18, len: 60, kind: 'aquarium' },
       { z: 130, w: 24, len: 62, kind: 'ferry' },
+      { z: 205, w: 14, len: 48, kind: 'fishing' },
     ];
     this.piers = piers;
     for (const p of piers) {
@@ -640,7 +650,7 @@ export class WorldBuilder {
     for (const b of this.blocks) {
       if (b.x0 >= 190 && b.z1 <= -120) continue;
       const o = ROAD_HALF + 0.8;
-      const urban = b.district === 'downtown' || b.district === 'market';
+      const urban = ['downtown', 'market', 'tacomaDowntown', 'tacomaWaterfront'].includes(b.district);
       const sides = [];
       if (!b.edgeN) sides.push(['x', b.z0 + o, Math.PI, b.x0 + 10, b.x1 - 10]);
       if (!b.edgeS) sides.push(['x', b.z1 - o, 0, b.x0 + 10, b.x1 - 10]);

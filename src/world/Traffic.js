@@ -114,6 +114,18 @@ export class Traffic {
     const dur = this.phase % 2 === 0 ? 9 : 2.2;
     if (this.phaseT > dur) { this.phaseT = 0; this.phase = (this.phase + 1) % 4; this._applyLights(); }
     const player = this.game.player.pos;
+    // stream far-away cars back near the player (the map now spans Seattle -> Tacoma)
+    this.streamT = (this.streamT || 0) + dt;
+    if (this.streamT > 2) {
+      this.streamT = 0;
+      const near = this.graph.edges.filter((e) => { const A = this.graph.nodes[e.a], B = this.graph.nodes[e.b]; const d = Math.hypot((A.x + B.x) / 2 - player.x, (A.z + B.z) / 2 - player.z); return d > 70 && d < 230 && Math.hypot(A.x - B.x, A.z - B.z) > 20; });
+      if (near.length) for (const car of this.cars) {
+        if (car.pos.distanceToSquared(player) < 330 * 330) continue;
+        const e = pick(this.rng, near), fwd = this.rng() < 0.5;
+        car.from = fwd ? e.a : e.b; car.to = fwd ? e.b : e.a; car.t = this.rng() * 0.6;
+        this._initCar(car);
+      }
+    }
     for (const car of this.cars) {
       const A = this.graph.nodes[car.from], B = this.graph.nodes[car.to];
       const l = this._lane(car.from, car.to, 0);
@@ -121,7 +133,8 @@ export class Traffic {
       // distance along the edge to the stop line
       const along = (car.pos.x - A.x) * l.fx + (car.pos.z - A.z) * l.fz;
       const toEnd = l.L - along;
-      let want = car.max;
+      const freeway = A.x === 250 && B.x === 250 && Math.max(A.z, B.z) > 268;
+      let want = freeway ? car.max * 1.7 : car.max;
       if (B.lights && !this.green(axis) && toEnd > 7 && toEnd < 16) want = Math.min(want, (toEnd - 8) * 1.2);
       if (toEnd < 12) want = Math.min(want, 7);
       // obstacles ahead (other cars, player, npcs)
