@@ -27,6 +27,15 @@ import { UIManager, PRESETS } from './interface/UIManager.js';
 import { SoccerMatch } from './sports/SoccerMatch.js';
 import { DirtRace } from './sports/DirtRace.js';
 import { ClothingShop } from './economy/ClothingShop.js';
+import { WorldClock } from './core/WorldClock.js';
+import { Panel } from './interface/Panel.js';
+import { FerrySystem } from './transport/FerrySystem.js';
+import { FishingSystem } from './fishing/FishingSystem.js';
+import { PikeMarket } from './market/PikeMarket.js';
+import { PlayerHome } from './housing/PlayerHome.js';
+import { StreetFolks } from './npcs/StreetFolks.js';
+import { Motocross } from './sports/Motocross.js';
+import { Tricks } from './vehicles/Tricks.js';
 
 const DEFAULT_SETTINGS = {
   masterVol: 0.8, musicVol: 0.5, sfxVol: 0.8, sensitivity: 1, invertY: false, fov: 68, shake: true,
@@ -65,7 +74,7 @@ class Game {
     addEventListener('pointerdown', kick, { once: true });
     addEventListener('keydown', kick, { once: true });
     this.ui.showTitle();
-    this.clock = new THREE.Clock();
+    this.frameClock = new THREE.Clock();
     this.time = 0;
     this.renderer.setAnimationLoop(() => this._frame());
     // save on tab close
@@ -141,6 +150,16 @@ class Game {
     this.quests = new QuestManager(this);
     this.restaurant = new RestaurantManager(this, this.world.restaurant);
     this.dealership = new Dealership(this, this.world.dealership);
+    // open-world expansion systems
+    this.clock = new WorldClock(this);
+    this.panel = new Panel(this);
+    this.ferry = new FerrySystem(this, this.world.ferryTerminals);
+    this.fishing = new FishingSystem(this);
+    this.market = new PikeMarket(this);
+    this.home = new PlayerHome(this);
+    this.folks = new StreetFolks(this);
+    this.mx = new Motocross(this);
+    this.tricks = new Tricks(this);
     this.map = new MapManager(this);
     this.soccer = new SoccerMatch(this, this.world.stadium);
     this.race = new DirtRace(this);
@@ -211,6 +230,7 @@ class Game {
       case 'bump': A.sfx('thud'); this.camera.addShake(Math.min(0.5, (e.amount || 5) / 30)); break;
       case 'scrape': if (Math.random() < 0.3) A.sfx('skid'); P.emit('sparkle', st.pos); break;
       case 'land': {
+        if (this.tricks.onLand(bike)) break; // bailed a trick: the crash event follows
         A.sfx(e.impact > 12 ? 'thud' : 'land');
         P.burst('dust', st.pos, Math.min(30, 6 + e.impact));
         this.camera.addShake(Math.min(0.6, e.impact / 40));
@@ -260,7 +280,7 @@ class Game {
     const p = this.player;
     if (!bike) { this.ui.toast("You don't own a bike yet!", 'warn'); return; }
     if (!p.onFoot) { this.ui.toast('You can only call your bike while on foot.', 'warn'); return; }
-    if (this.restaurant.info.inside(p.pos.x, p.pos.z) || this.dealership.info.inside(p.pos.x, p.pos.z)) { this.ui.toast('Step outside first!', 'warn'); return; }
+    if (this.restaurant.info.inside(p.pos.x, p.pos.z) || this.dealership.info.inside(p.pos.x, p.pos.z) || this.market.inside || this.home.insideHouse) { this.ui.toast('Step outside first!', 'warn'); return; }
     if (bike.ctrl.state.pos.distanceTo(p.pos) < 8) { this.ui.toast('Your bike is right here!'); return; }
     this.vehicles.summon(bike, p.pos, p.yaw);
     this.particles.burst('sparkle', bike.ctrl.state.pos, 20);
@@ -314,7 +334,7 @@ class Game {
       if (ms) out.push({ pos: new THREE.Vector3(ms.x, pos.y, ms.z), radius: 3, label: 'Wrench Bros: repair shop', action: () => this.dialogue.start({ name: 'Gus (Mechanic)', pos: new THREE.Vector3(ms.x, pos.y, ms.z + 1.5), voice: 0.75 }, this._shopNode('mech')) });
       out.push({ pos: new THREE.Vector3(GAS_SPOT.x, pos.y, GAS_SPOT.z), radius: 3, label: 'Gas & Go: shop', action: () => this.dialogue.start({ name: 'Gas & Go Clerk', pos: new THREE.Vector3(GAS_SPOT.x + 2, pos.y, GAS_SPOT.z), voice: 1.2 }, this._shopNode('gas')) });
     }
-    for (const q of [...this.quests.interactables(), ...this.race.interactables()]) if (p.onFoot || q.allowBike) out.push(q);
+    for (const q of [...this.quests.interactables(), ...this.race.interactables(), ...this.mx.interactables(), ...this.ferry.interactables(), ...this.fishing.interactables(), ...this.market.interactables(), ...this.home.interactables(), ...this.folks.interactables()]) if (p.onFoot || q.allowBike) out.push(q);
     // pick the closest that's in range, favouring things in front of the player
     let best = null, bs = Infinity;
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
@@ -378,6 +398,10 @@ class Game {
     if (m === 'dialogue') return; // DialogueSystem consumes its own keys
     if (m === 'wardrobe') { if (I.consume('Escape')) this.shop.close(); return; }
     if (m === 'watch') { if (I.consume('Escape') || I.consume('KeyE')) this._watchMatch(false); return; }
+    if (m === 'panel') { if (I.consume('Escape')) this.panel.close(); return; }
+    if (m === 'fishing') { this.fishing.handleInput(I); return; }
+    if (m === 'stall') { this.market.handleInput(I); return; }
+    if (m === 'ferry') { if (I.consume('KeyM')) this.map.open(); return; }
     if (m !== 'play') return;
     this.dealership.handleInput(I); // Q during test ride
     if (I.consume('Escape')) { ui.pause(); return; }
@@ -403,7 +427,7 @@ class Game {
 
   // ------------------------------------------------------------------ frame
   _frame() {
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const dt = Math.min(0.05, this.frameClock.getDelta());
     const I = this.input;
     I.pollGamepad();
     if (!this.started) { I.endFrame(); if (this.built) this.renderer.render(this.scene, this.cam); return; }
@@ -430,6 +454,7 @@ class Game {
     this.dialogue.update(dt, I);
     p.update(dt, this.ui.mode === 'play' ? I : NULL_INPUT);
     this.vehicles.update(dt);
+    this.tricks.update(dt);
     this.npcs.update(dt);
     this.traffic.update(dt);
     this.quests.update(dt);
@@ -438,8 +463,15 @@ class Game {
     this.soccer.update(dt);
     this.race.update(dt);
     this.shop.update(dt);
+    this.clock.update(dt);
+    this.ferry.update(dt);
+    this.fishing.update(dt);
+    this.market.update(dt);
+    this.home.update(dt);
+    this.folks.update(dt);
+    this.mx.update(dt);
     // background music follows what you're doing
-    this.audio.setContext(this.restaurant.shift ? 'work' : this.race.active ? 'race' : this.soccer.playerInside ? 'stadium' : 'city');
+    this.audio.setContext(this.restaurant.shift ? 'work' : this.race.active || this.mx.active ? 'race' : this.soccer.playerInside ? 'stadium' : 'city');
     this.world.update(dt, this.time);
     this.particles.update(dt);
     this.map.update(dt);
@@ -462,13 +494,13 @@ class Game {
     // camera
     const b = p.riding ? p.bike : null;
     const st = b ? b.ctrl.state : null;
-    const inside = this.restaurant.info.inside(p.pos.x, p.pos.z) || this.dealership.info.inside(p.pos.x, p.pos.z);
+    const inside = this.restaurant.info.inside(p.pos.x, p.pos.z) || this.dealership.info.inside(p.pos.x, p.pos.z) || this.market.inside || this.home.inside;
     const camInput = this.ui.mode === 'play' ? I : NULL_INPUT;
     if (this.ui.mode === 'watch') this.soccer.watchCamera(this.camera);
     this.camera.update(dt, camInput, {
       pos: st ? st.pos : p.pos, heading: st ? st.yaw : p.yaw, speed: st ? st.speed : Math.hypot(p.vel.x, p.vel.z),
       riding: !!b, airborne: st ? !st.grounded : !p.grounded, boosting: !!(b && I.down('ShiftLeft') && st.boost > 0 && I.throttle > 0.1),
-      lean: st ? st.lean : 0, inside, headPos: p.headPos(), model: p.model,
+      lean: st ? st.lean : 0, inside, cozy: this.home.inside && !this.camera.firstPerson, headPos: p.headPos(), model: p.model,
     });
     if (!this.settings.shake) this.camera.shake = 0;
     // sun + shadow follow the player
