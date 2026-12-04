@@ -61,7 +61,7 @@ export const QUESTS = {
 
 export const COURIER_DESTS = [
   { name: 'Space Needle Plaza', x: 52, z: -196 },
-  { name: 'the Stadium Gate', x: -80, z: 187.5 },
+  { name: 'the Lumen Field Gate', x: -80, z: 187.5 },
   { name: 'the Ferry Terminal', x: -172, z: 136 },
   { name: 'the Dirt Park Gate', x: 230, z: -124.5 },
   { name: 'Rain City Moto', x: 160, z: 70 },

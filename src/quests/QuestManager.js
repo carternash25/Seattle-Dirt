@@ -337,6 +337,8 @@ export class QuestManager {
 
   /** Current objective for HUD + map + 3D waypoint. */
   objective() {
+    const race = this.game.race && this.game.race.objective(); // dirt-track race checkpoints take priority
+    if (race) return race;
     if (!this.active) return null;
     const a = this.active, s = this._step(), g = this.game, p = g.player.pos;
     const base = { label: s.label, timer: a.timed ? a.time : null, title: QUESTS[a.id].title };
