@@ -31,6 +31,8 @@ export class SaveManager {
       inventory: g.inventory.serialize(),
       map: g.map.serialize(),
       stats: g.stats,
+      wardrobe: g.shop ? g.shop.serialize() : [],
+      raceWins: g.race ? g.race.wins : 0,
     };
   }
   save(manual = false) {
@@ -62,6 +64,8 @@ export class SaveManager {
     const g = this.game;
     g.playerName = s.name || g.playerName;
     if (s.look) g.player.setLook(s.look);
+    if (g.shop) { g.shop.load(s.wardrobe); g.shop.ownLook(g.player.look); }
+    if (g.race) g.race.wins = s.raceWins || 0;
     g.economy.load(s.economy);
     g.quests.load(s.quests);
     g.restaurant.load(s.restaurant);
