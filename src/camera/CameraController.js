@@ -74,6 +74,17 @@ export class CameraController {
       return;
     }
 
+    // small rooms with a hidden roof (your house + garage): high "dollhouse" cutaway view
+    if (target.cozy) {
+      const cp = 1.36, cd = 10 + this.zoom * 0.5;
+      const d = _dir.set(Math.sin(this.yaw) * Math.cos(cp), Math.sin(cp), Math.cos(this.yaw) * Math.cos(cp));
+      this.curDist = damp(this.curDist, cd, 4, dt);
+      this.cam.position.copy(this.pivot).addScaledVector(d, this.curDist);
+      this.cam.lookAt(_look.copy(this.pivot));
+      if (target.model) target.model.root.visible = true;
+      this._applyShake(dt);
+      return;
+    }
     let want = (target.riding ? 6.2 + speedK * 2.6 : 5.0) + this.zoom;
     if (target.inside) want = Math.min(want, 4.2);
     this.dist = want;
