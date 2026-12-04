@@ -34,6 +34,19 @@ export class PlayerController {
     this.game.scene.add(this.model.root);
     if (this.mode === 'riding' && this.bike) this._attachToBike();
   }
+  /** Sit down at a stadium seat (feet at x,y,z) facing yaw. */
+  sitAt(x, y, z, yaw) {
+    if (this.riding) return false;
+    this.mode = 'watching'; this.modeT = 0;
+    this.pos.set(x, y, z); this.yaw = yaw; this.vy = 0; this.vel.set(0, 0, 0);
+    this.cheerT = 0;
+    return true;
+  }
+  standUp(x, z, yaw) {
+    if (this.mode !== 'watching') return;
+    this.mode = 'foot';
+    this.teleport(x, z, yaw);
+  }
   get riding() { return this.mode === 'riding'; }
   get onFoot() { return this.mode === 'foot'; }
   headPos(out = new THREE.Vector3()) {
@@ -198,6 +211,11 @@ export class PlayerController {
         break;
       }
       case 'working': M.root.position.copy(this.pos); M.root.rotation.y = dampAngle(M.root.rotation.y, this.yaw, 10, dt); break;
+      case 'watching': // sitting in the Lumen Field stands
+        M.root.position.copy(this.pos); M.root.rotation.y = dampAngle(M.root.rotation.y, this.yaw, 10, dt);
+        M.setPose(this.cheerT > 0 ? 'celebrate' : 'sit');
+        this.cheerT = Math.max(0, (this.cheerT || 0) - dt);
+        break;
       default: break;
     }
     // one-shot overrides (pickup, celebrate, handover, prep)
