@@ -181,6 +181,17 @@ export class CharacterModel {
       case 'fallAir': return { lHipX: -0.6, rHipX: 0.3, lKneeX: 0.8, rKneeX: 0.5, lShZ: 2.2, rShZ: -2.2, lElX: -0.3, rElX: -0.3, spineX: -0.2 + 0.2 * s(t * 8) };
       case 'land': return { bodyY: -0.18, lHipX: -0.7, rHipX: -0.7, lKneeX: 1.3, rKneeX: 1.3, lAnkX: -0.5, rAnkX: -0.5, spineX: 0.4, lShX: -0.5, rShX: -0.5, lShZ: 0.4, rShZ: -0.4 };
       case 'turn': { const ph = t * 12; return { lHipX: -0.25 * s(ph), rHipX: 0.25 * s(ph), lKneeX: Math.max(0, 0.4 * s(ph)), rKneeX: Math.max(0, -0.4 * s(ph)), lShZ: 0.1, rShZ: -0.1, lElX: -0.2, rElX: -0.2 }; }
+      case 'trick': { // dirt bike air tricks; amt 0..1 = how far out the rider is
+        const a = p.amt || 0;
+        const base = { bodyY: 0.26, spineX: 0.25, lHipX: -0.85, rHipX: -0.85, lHipZ: 0.28, rHipZ: -0.28, lKneeX: 1.0, rKneeX: 1.0, lAnkX: -0.3, rAnkX: -0.3, lShX: -1.1, rShX: -1.1, lShZ: 0.32, rShZ: -0.32, lElX: -0.55, rElX: -0.55, neckX: -0.4 };
+        const mix = (o) => { const r = { ...base }; for (const k in o) r[k] = (base[k] || 0) + (o[k] - (base[k] || 0)) * a; return r; };
+        switch (p.trick) {
+          case 'superman': return mix({ bodyY: 0.55, rootPitch: 1.15, spineX: 0.1, lHipX: 0.15, rHipX: 0.15, lHipZ: 0.12, rHipZ: -0.12, lKneeX: 0.1, rKneeX: 0.1, lAnkX: 0.4, rAnkX: 0.4, lShX: -0.75, rShX: -0.75, lShZ: 0.2, rShZ: -0.2, lElX: -0.15, rElX: -0.15, neckX: -1.0 });
+          case 'cancan': return mix({ bodyY: 0.34, spineX: 0.15, spineZ: -0.2, lHipX: -1.45, lHipZ: -0.75, lKneeX: 0.15, lAnkX: 0.3, rHipX: -0.75, rKneeX: 0.9 });
+          case 'backflip': case 'spin': return mix({ bodyY: 0.18, spineX: 0.55, lHipX: -1.4, rHipX: -1.4, lKneeX: 1.8, rKneeX: 1.8, lElX: -0.9, rElX: -0.9, neckX: -0.2 });
+          default: return base;
+        }
+      }
       case 'ride': {
         const lean = p.lean || 0, acc = p.accel || 0, stand = p.stand || 0;
         return {
@@ -202,6 +213,9 @@ export class CharacterModel {
       case 'listen': return { lShZ: 0.08, rShZ: -0.08, lElX: -0.15, rElX: -0.15, neckX: 0.06 + 0.04 * s(t * 1.5) };
       case 'pickup': { const k = p.k !== undefined ? p.k : 1; const d = Math.sin(Math.min(1, k) * Math.PI); return { spineX: 0.9 * d, lHipX: -0.9 * d, rHipX: -0.9 * d, lKneeX: 1.3 * d, rKneeX: 1.3 * d, bodyY: -0.28 * d, lShX: -1.2 * d, rShX: -1.2 * d, lAnkX: -0.4 * d, rAnkX: -0.4 * d }; }
       case 'prep': return { spineX: 0.25, lShX: -0.9 + 0.25 * s(t * 9), rShX: -0.9 - 0.25 * s(t * 9), lElX: -0.7, rElX: -0.7, lShZ: 0.15, rShZ: -0.15, neckX: 0.35 };
+      case 'fish': { const r = p.reel ? 0.18 * s(t * 18) : 0; return { lShX: -1.0, rShX: -1.15 + r, lElX: -0.55, rElX: -0.5, lShZ: 0.15, rShZ: -0.15, spineX: p.pull ? -0.18 : 0.06, neckX: 0.1, bodyY: 0.004 * s(t * 2) }; }
+      case 'busk': return { lShX: -0.9, rShX: -0.6 + 0.25 * s(t * 14), lElX: -1.4, rElX: -0.9, lShZ: 0.3, rShZ: -0.2, spineX: 0.05, neckX: 0.08 * s(t * 3) };
+      case 'sleep': return { rootPitch: -1.5, bodyY: 0.12, lShZ: 0.6, rShZ: -0.6, lElX: -0.6, rElX: -0.6, lHipX: -0.3, rHipX: -0.3, lKneeX: 0.5, rKneeX: 0.5 };
       case 'handover': return { rShX: -1.5, rElX: -0.1, rShZ: -0.1, lShZ: 0.1, spineX: 0.1, lElX: -0.2 };
       case 'celebrate': { const b = Math.abs(s(t * 9)); return { bodyY: 0.12 * b, rShX: -2.9, rElX: -0.4 - 0.3 * b, rShZ: -0.2, lShZ: 0.5, lElX: -1.4, lShX: -0.5, lHipX: -0.3 * b, rHipX: -0.1, lKneeX: 0.6 * b, rKneeX: 0.3 * b, spineX: -0.1 }; }
       case 'wave': return { rShZ: -2.6, rElX: -0.3 + 0.4 * s(t * 10), rShX: -0.2, lShZ: 0.08, lElX: -0.15 };

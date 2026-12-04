@@ -158,6 +158,12 @@ export class PlayerController {
     switch (this.mode) {
       case 'foot': this._updateFoot(dt, input); break;
       case 'locked': this._updateLocked(dt); break;
+      case 'carried': // standing on a moving ferry deck / in a cutscene: position is set by the owner system
+        this.vel.set(0, 0, 0); this.vy = 0;
+        M.root.position.copy(this.pos);
+        M.root.rotation.y = this.yaw;
+        M.setPose(this.carriedPose || 'idle', this.carriedParams || {});
+        break;
       case 'mounting': {
         const k = Math.min(1, this.modeT / 0.5);
         const anchor = new THREE.Vector3();
@@ -337,13 +343,16 @@ export class PlayerController {
       jump: input.consume('Space'), wheelie: input.down('KeyQ') || input.down('ControlLeft'),
       boost: input.down('ShiftLeft') || input.down('ShiftRight'),
     };
+    if (g.tricks) g.tricks.handleInput(input, b);
     b.ctrl.update(dt, ctrlIn);
     this.pos.copy(st.pos);
     this.yaw = st.yaw;
     for (const e of b.ctrl.events) g.onBikeEvent(e, b);
     if (this.mode !== 'riding') return; // crashed / splashed during event handling
     const accel = clamp((input.throttle - input.brake * 0.7) * Math.min(1, Math.abs(st.speed) / 4), -1, 1);
-    M.setPose('ride', { lean: st.lean, accel, stand: st.grounded ? (st.wheelie > 0.2 ? 0.15 : 0) : 1 });
+    const tp = g.tricks && g.tricks.riderPose();
+    if (tp) M.setPose(tp.pose, tp.params);
+    else M.setPose('ride', { lean: st.lean, accel, stand: st.grounded ? (st.wheelie > 0.2 ? 0.15 : 0) : 1 });
     if (st.wheelie > 0.3) M.setExpression('happy', 0.3);
   }
 
