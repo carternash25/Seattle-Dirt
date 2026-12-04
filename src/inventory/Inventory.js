@@ -10,6 +10,8 @@ export const ITEM_INFO = {
   raindrop: { name: 'Golden Raindrop', icon: '💧', desc: 'Rare collectible hidden around the city.' },
   map: { name: 'City Map', icon: '🗺️', desc: 'Press M to open.' },
 };
+/** New systems (fishing, market, housing...) add their item types here. */
+export function registerItems(defs) { Object.assign(ITEM_INFO, defs); }
 
 export class Inventory {
   constructor(game) {
@@ -26,7 +28,7 @@ export class Inventory {
   }
   has(id, n = 1) { return (this.items[id] || 0) >= n; }
   list() { return Object.entries(this.items).map(([id, n]) => ({ id, n, ...(ITEM_INFO[id] || { name: id, icon: '❔', desc: '' }) })); }
-  usable(id) { return id === 'repairKit' || id === 'energy'; }
+  usable(id) { return id === 'repairKit' || id === 'energy' || !!(ITEM_INFO[id] && ITEM_INFO[id].food); }
   use(id) {
     const g = this.game;
     const bike = g.vehicles.active || g.vehicles.lastRidden;
@@ -37,6 +39,13 @@ export class Inventory {
       this.remove('repairKit');
       g.audio.sfx('success');
       g.ui.toast(`${bike.def.name} repaired to ${Math.round(bike.ctrl.condition)}%`);
+    } else if (ITEM_INFO[id] && ITEM_INFO[id].food) {
+      const info = ITEM_INFO[id];
+      this.remove(id);
+      if (bike) bike.ctrl.state.boost = Math.min(1, (bike.ctrl.state.boost || 0) + info.food);
+      g.player.model.setExpression('happy', 2);
+      g.audio.sfx('success');
+      g.ui.toast(`You ate the ${info.name}. ${bike ? 'Boost +' + Math.round(info.food * 100) + '%' : 'Delicious!'}`);
     } else if (id === 'energy') {
       if (!bike) { g.ui.toast('Ride a bike to use this.', 'warn'); return; }
       bike.ctrl.state.boost = 1;
