@@ -372,3 +372,66 @@ body[data-mode="dialogue"] #prompt, body[data-mode="shift"] #prompt, body[data-m
 .rh-row i { font-style: normal; font-size: 16px; color: var(--txt); }
 .rh-row small { font-size: 8px; color: var(--dim); }
 body[data-mode="watch"] #minimap, body[data-mode="watch"] #target-ind { display: none !important; }
+
+/* ===== open-world expansion: shop panel, clock, fishing, market stall, MX ===== */
+.gpanel .gp-box { width: min(620px, 94vw); max-height: 86vh; display: flex; flex-direction: column; gap: 10px; }
+.gp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.gp-head h2 { font-family: var(--px); font-size: 15px; margin: 0; }
+.gp-money { font-family: var(--px); font-size: 12px; color: var(--green); }
+.gp-sub { font-family: var(--vt); font-size: 20px; line-height: 1.1; }
+.gp-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.gp-h { font-family: var(--px); font-size: 9px; color: var(--yellow); margin: 10px 0 2px; }
+.gp-item { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 2px solid #000; border-radius: 4px; padding: 6px 8px; }
+.gp-item.on { box-shadow: inset 0 0 0 2px var(--green); }
+.gp-item.off { opacity: 0.6; }
+.gp-ic { font-size: 24px; width: 34px; text-align: center; flex: none; }
+.gp-ic .swatch { display: inline-block; width: 24px; height: 24px; border: 2px solid #000; border-radius: 3px; vertical-align: middle; }
+.gp-txt { flex: 1; display: flex; flex-direction: column; font-family: var(--vt); font-size: 19px; line-height: 1; min-width: 0; }
+.gp-txt b { font-weight: normal; color: var(--txt); }
+.gp-txt em { font-style: normal; font-family: var(--px); font-size: 7px; color: var(--cyan); margin: 3px 0; }
+.gp-txt small { font-size: 16px; color: var(--dim); }
+.gp-item .btn { flex: none; font-size: 9px; padding: 8px 10px; }
+.gp-empty { font-family: var(--vt); font-size: 18px; padding: 6px; }
+.gp-btns { display: flex; justify-content: flex-end; }
+.gp-board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 14px; font-family: var(--vt); font-size: 17px; color: var(--dim); }
+.gp-board b { color: var(--txt); font-weight: normal; float: right; }
+.gp-board .hot { color: var(--yellow); }
+#clock { font-family: var(--px); font-size: 9px; color: var(--txt); background: rgba(15,16,22,0.75); border: 2px solid #000; border-radius: 4px; padding: 5px 8px; }
+#fishing, #stall { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); width: min(460px, 92vw); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: rgba(15,16,22,0.88); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--cyan); border-radius: 6px; font-family: var(--px); font-size: 9px; color: var(--txt); }
+#fishing.hidden, #stall.hidden, #fishing .hidden { display: none; }
+.fi-title { color: var(--cyan); font-size: 9px; }
+.fi-baits { display: flex; gap: 8px; font-family: var(--vt); font-size: 18px; }
+.fi-baits span { padding: 1px 6px; border: 2px solid transparent; border-radius: 3px; }
+.fi-baits span.on { border-color: var(--yellow); color: var(--yellow); }
+.fi-baits span.off { opacity: 0.35; }
+.fi-bar { position: relative; height: 16px; background: #000; border-radius: 3px; overflow: hidden; }
+.fi-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); transition: width 0.06s linear; }
+.fi-bar span { position: absolute; left: 6px; top: 3px; font-size: 7px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.fi-power i { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+.fi-tension i { background: var(--cyan); }
+.fi-tension b { position: absolute; left: 80%; top: 0; bottom: 0; right: 0; background: rgba(255,77,109,0.35); }
+.fi-tension.danger i { background: var(--red); }
+.fi-msg { font-family: var(--vt); font-size: 19px; color: var(--yellow); min-height: 19px; }
+.fi-help { font-size: 7px; color: var(--dim); }
+.fi-help.alert { color: var(--red); font-size: 10px; animation: blink 0.25s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
+#stall { box-shadow: inset 0 0 0 2px var(--green); }
+.st-offer { font-family: var(--vt); font-size: 20px; line-height: 1.1; }
+.st-offer .money { color: var(--green); font-weight: normal; }
+.st-offer small { color: var(--dim); font-size: 16px; }
+.st-keys { display: flex; gap: 8px; }
+.st-keys span { background: var(--panel2); border: 2px solid #000; border-radius: 3px; padding: 4px 6px; font-size: 8px; }
+#mx-hud { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; padding: 8px 16px; background: rgba(15,16,22,0.85); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--orange); border-radius: 6px; font-family: var(--px); font-size: 10px; color: var(--orange); }
+#mx-hud.hidden { display: none; }
+body[data-mode="ferry"] #minimap, body[data-mode="fishing"] #target-ind, body[data-mode="stall"] #target-ind { display: none !important; }
+
+/* dirt bike tricks */
+#trick-bar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 5px 8px; background: rgba(15,16,22,0.78); border: 3px solid #000; border-radius: 6px; font-family: var(--px); font-size: 8px; color: #cfd3dc; pointer-events: none; }
+#trick-bar.hidden { display: none; }
+#trick-bar span { padding: 3px 6px; border-radius: 3px; white-space: nowrap; }
+#trick-bar b { color: var(--orange); margin-right: 4px; }
+#trick-bar span.on { background: var(--orange); color: #000; }
+#trick-bar span.on b { color: #000; }
+#trick-combo { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); font-family: var(--px); font-size: 20px; text-align: center; text-shadow: 3px 3px 0 #000; pointer-events: none; }
+#trick-combo small { display: block; font-size: 11px; color: #fff; margin-top: 8px; }
+#trick-combo.hidden { display: none; }

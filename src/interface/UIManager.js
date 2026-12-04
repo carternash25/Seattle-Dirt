@@ -22,11 +22,12 @@ const GRAPHICS = ['flame', 'star', 'stripe', 'heart', 'none'];
 
 const CONTROLS = [
   ['On foot', [['W / S', 'Walk forward / back up'], ['A / D', 'Turn'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['E', 'Interact / talk / ride'], ['V', 'First-person camera']]],
-  ['On a bike', [['W / S', 'Throttle / brake & reverse'], ['A / D', 'Steer'], ['Space', 'Hop / jump (time it at a ramp lip)'], ['Shift', 'Boost (uses boost meter)'], ['Ctrl / Q', 'Wheelie (hold)'], ['E', 'Get off (when slow)'], ['H', 'Horn']]],
+  ['On a bike', [['W / S', 'Throttle / brake & reverse'], ['A / D', 'Steer'], ['Space', 'Hop / jump (time it at a ramp lip)'], ['Shift', 'Boost (uses boost meter)'], ['Ctrl / Q', 'Wheelie (hold)'], ['Z / 1', 'Superman (in the air)'], ['X / 2', 'Can-Can (in the air)'], ['R / 3', 'Backflip (in the air)'], ['F / 4', '360 spin (in the air)'], ['E', 'Get off (when slow)'], ['H', 'Horn']]],
   ['Out & about', [['E at Lumen Field gate', 'Sit and watch the soccer match (E / Esc to stand)'], ['E at RACES $$$ board', 'Enter a dirt bike race (or decline)'], ['E at Emerald Threads', 'Buy clothes'], ['E beside your front door', 'Wardrobe (free outfit swaps)']]],
+  ['Expansion', [['E at a ferry dock', 'Board the ferry, with or without your bike. Hold Space to speed up'], ['E on a fishing pier spot', 'Fish: hold+release Space to cast, Space to hook, hold Space to reel, 1-4 bait, E to stop'], ['E at Pike Fish Co.', 'Sell your catch at today\'s prices'], ['E at the rental stall', 'Sell to shoppers: 1 sell · 2 haggle · 3 pass · E close'], ['E inside your house', 'Decorate, sleep, fridge, decor shelf'], ['Ride into your garage + E', 'Park a bike in a bay'], ['E at the MX race office', 'Motocross races and hot laps']]],
   ['Menus', [['M', 'Map'], ['Tab / I', 'Inventory'], ['G', 'Garage'], ['J', 'Journal'], ['C', 'Call your bike'], ['Esc', 'Pause'], ['1-4', 'Choose dialogue options']]],
   ["Tony's kitchen", [['T / B', 'Tortilla / bowl'], ['1-0, -, =', 'Ingredients'], ['F', 'Soda'], ['Space', 'Wrap'], ['Enter', 'Serve'], ['Backspace', 'Trash it'], ['Z / X / C', 'Pick the customer'], ['Esc', 'End shift']]],
-  ['Gamepad', [['Left stick', 'Move / turn / steer'], ['RT / LT', 'Throttle / brake'], ['A', 'Jump'], ['X', 'Interact'], ['LB / RB', 'Boost / sprint'], ['B', 'Wheelie'], ['Y', 'Call bike'], ['Start', 'Pause'], ['Back', 'Map']]],
+  ['Gamepad', [['Left stick', 'Move / turn / steer'], ['RT / LT', 'Throttle / brake'], ['A', 'Jump'], ['X', 'Interact'], ['LB / RB', 'Boost / sprint'], ['B', 'Wheelie'], ['D-pad up / down', 'Superman / Can-Can'], ['R3 / D-pad right', 'Backflip / 360'], ['Y', 'Call bike'], ['Start', 'Pause'], ['Back', 'Map']]],
 ];
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -353,11 +354,11 @@ export class UIManager {
   setMode(m) {
     this.mode = m;
     document.body.dataset.mode = m;
-    const cursorModes = ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'dialogue', 'shift', 'dealer', 'summary', 'wardrobe'];
+    const cursorModes = ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'dialogue', 'shift', 'dealer', 'summary', 'wardrobe', 'panel'];
     if (cursorModes.includes(m)) this.game.input.releaseLock();
     this.hud.classList.toggle('hidden', ['title', 'charsel', 'loading'].includes(m));
   }
-  get paused() { return ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'summary', 'wardrobe'].includes(this.mode); }
+  get paused() { return ['title', 'charsel', 'loading', 'pause', 'settings', 'controls', 'credits', 'menu', 'map', 'summary', 'wardrobe', 'panel'].includes(this.mode); }
   canOpenMenu() { return this.mode === 'play'; }
   pause() {
     if (this.mode !== 'play') return;
