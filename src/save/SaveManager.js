@@ -18,7 +18,7 @@ export class SaveManager {
   serialize() {
     const g = this.game, p = g.player;
     // if riding, save the player standing next to the bike
-    return {
+    const s = {
       v: 1, t: Date.now(),
       name: g.playerName, look: p.look,
       pos: { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), yaw: +p.yaw.toFixed(3) },
@@ -33,7 +33,19 @@ export class SaveManager {
       stats: g.stats,
       wardrobe: g.shop ? g.shop.serialize() : [],
       raceWins: g.race ? g.race.wins : 0,
+      // open-world expansion
+      clock: g.clock ? g.clock.serialize() : null,
+      fishing: g.fishing ? g.fishing.serialize() : null,
+      market: g.market ? g.market.serialize() : null,
+      home: g.home ? g.home.serialize() : null,
+      folks: g.folks ? g.folks.serialize() : null,
+      mx: g.mx ? g.mx.serialize() : null,
+      tricks: g.tricks ? g.tricks.serialize() : null,
     };
+    // never leave the player mid-crossing or stuck behind a market counter in a save
+    if (g.ferry) g.ferry.fixSave(s);
+    if (g.market) g.market.fixSave(s);
+    return s;
   }
   save(manual = false) {
     const g = this.game;
@@ -76,5 +88,12 @@ export class SaveManager {
     if (s.bikes && s.bikes.length) g.vehicles.load(s.bikes);
     g.vehicles.lastRidden = g.vehicles.bikes.find((b) => b.uid === s.activeBikeUid) || g.vehicles.ownedBikes()[0] || null;
     if (s.pos) g.player.teleport(s.pos.x, s.pos.z, s.pos.yaw, s.pos.y);
+    if (g.clock) g.clock.load(s.clock);
+    if (g.fishing) g.fishing.load(s.fishing);
+    if (g.market) g.market.load(s.market);
+    if (g.home) g.home.load(s.home);
+    if (g.folks) g.folks.load(s.folks);
+    if (g.mx) g.mx.load(s.mx);
+    if (g.tricks) g.tricks.load(s.tricks);
   }
 }
